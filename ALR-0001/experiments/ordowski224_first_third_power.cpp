@@ -1,0 +1,249 @@
+// Exact GMP replay for the first- and third-repeated-prime placement.
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <gmpxx.h>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+using Integer = mpz_class;
+using Word = unsigned long;
+static_assert(sizeof(long) >= 8, "This verifier requires 64-bit machine words");
+
+Word square_root(Word value) {
+    Word root = static_cast<Word>(std::sqrt(static_cast<double>(value)));
+    while (root * root > value) --root;
+    while ((root + 1) * (root + 1) <= value) ++root;
+    return root;
+}
+
+std::vector<Word> odd_primes(Word end) {
+    std::vector<bool> prime(end + 1, true);
+    for (Word p = 3; p * p <= end; p += 2)
+        if (prime[p])
+            for (Word m = p * p; m <= end; m += 2 * p) prime[m] = false;
+    std::vector<Word> result;
+    for (Word p = 3; p <= end; p += 2)
+        if (prime[p]) result.push_back(p);
+    return result;
+}
+
+struct PrimeProducts {
+    struct Block {
+        std::size_t begin, end;
+        Integer product = 1;
+        std::size_t left = 0, right = 0;
+    };
+    std::vector<Word> primes;
+    std::vector<Block> blocks;
+
+    explicit PrimeProducts(Word cap) : primes(odd_primes(cap)) { build(0, primes.size()); }
+
+    std::size_t build(std::size_t begin, std::size_t end) {
+        std::size_t index = blocks.size();
+        blocks.push_back({begin, end});
+        if (end - begin <= 24) {
+            for (auto i = begin; i != end; ++i) blocks[index].product *= primes[i];
+        } else {
+            auto middle = begin + (end - begin) / 2;
+            auto left = build(begin, middle);
+            auto right = build(middle, end);
+            blocks[index].left = left;
+            blocks[index].right = right;
+            blocks[index].product = blocks[left].product * blocks[right].product;
+        }
+        return index;
+    }
+
+    Word first(const Integer& n, Word cap, std::size_t index = 0) const {
+        const auto& block = blocks[index];
+        if (primes[block.begin] > cap) return 0;
+        if (primes[block.end - 1] <= cap) {
+            Integer gcd;
+            mpz_gcd(gcd.get_mpz_t(), n.get_mpz_t(), block.product.get_mpz_t());
+            if (gcd == 1) return 0;
+        }
+        if (!block.left) {
+            for (auto i = block.begin; i != block.end && primes[i] <= cap; ++i)
+                if (mpz_divisible_ui_p(n.get_mpz_t(), primes[i])) return primes[i];
+            return 0;
+        }
+        Word p = first(n, cap, block.left);
+        return p ? p : first(n, cap, block.right);
+    }
+};
+
+Integer count_squares(Word p, Word e, const Integer& power) {
+    Word correction = (e % 2) ? 2 * p + 1 : p + 2;
+    Integer numerator = p * power + correction;
+    Word divisor = 2 * (p + 1);
+    if (!mpz_divisible_ui_p(numerator.get_mpz_t(), divisor))
+        throw std::logic_error("Nonintegral prime-power count");
+    mpz_divexact_ui(numerator.get_mpz_t(), numerator.get_mpz_t(), divisor);
+    return numerator;
+}
+
+struct Search {
+    static constexpr Word q_bound = 1604277;
+    Word trial_cap;
+    const PrimeProducts& primes;
+    Word points = 0, sum_x = 0, sum_y = 0, prefixes = 0, unresolved = 0, survivors = 0;
+
+    void inspect(const Integer& x, const Integer& y, Word k) {
+        ++points;
+        sum_x += x.get_ui();
+        sum_y += y.get_ui();
+        if (x.get_ui() % 4 != 2 || mpz_even_p(y.get_mpz_t()) || x < 2 * 3 * 3 * 5 * 7 * 7 * 11)
+            return;
+        const Integer n = x / 2;
+        const Word p = primes.first(n, 2046);
+        if (!p || !mpz_divisible_ui_p(n.get_mpz_t(), p * p)) return;
+        const Integer a = (y + 1) / 2;
+        Integer t;
+        const Word e = mpz_remove(t.get_mpz_t(), n.get_mpz_t(), Integer(p).get_mpz_t());
+        const Integer pe = n / t;
+        const Integer ap = count_squares(p, e, pe);
+        if (!mpz_divisible_p(a.get_mpz_t(), ap.get_mpz_t())) return;
+        const Word q = primes.first(t, q_bound);
+        if (!q || mpz_divisible_ui_p(t.get_mpz_t(), q * q)) return;
+        const Integer b = ap * ((q + 1) / 2);
+        if (!mpz_divisible_p(a.get_mpz_t(), b.get_mpz_t())) return;
+        const Integer scale = 4 * pe * q;
+        const Integer F = scale * scale;
+        const Integer H = k * b * b;
+        if (F >= H || F * (q + 3) * (q + 3) <= H * (q + 2) * (q + 2)) return;
+        Integer radical = F * H;
+        mpz_sqrt(radical.get_mpz_t(), radical.get_mpz_t());
+        const Integer r_bound = (F + radical) / (H - F);
+        ++prefixes;
+        const Integer remaining = t / q;
+        const Word r = primes.first(remaining, r_bound > trial_cap ? trial_cap : r_bound.get_ui());
+        if (!r) {
+            if (r_bound > trial_cap) {
+                ++unresolved;
+                std::cerr << "Unresolved r search for K=" << k << ", p=" << p
+                          << ", e=" << e << ", q=" << q << ", cap=" << r_bound << '\n';
+            }
+            return;
+        }
+        Integer s;
+        Word f = mpz_remove(s.get_mpz_t(), remaining.get_mpz_t(), Integer(r).get_mpz_t());
+        if (!(q < r && s > r && f >= 2) || mpz_even_p(s.get_mpz_t())) return;
+        const Integer rf = remaining / s;
+        if (b * count_squares(r, f, rf) * ((s + 1) / 2) == a) {
+            ++survivors;
+            std::cerr << "Integer survivor K=" << k << ", p=" << p << ", e=" << e
+                      << ", q=" << q << ", r=" << r << ", f=" << f << ", s=" << s << '\n';
+        }
+    }
+};
+
+void scan_bands(Search& search, Word k, const Integer& limit) {
+    long root = static_cast<long>(square_root(k));
+    const long K = static_cast<long>(k);
+    long m = 0, den = 1, digit = root;
+    long norm = root * root - K, mixed = root, old_norm = 1;
+    Integer p = root, q = 1, u = 1, v = 0;
+    while (q <= limit) {
+        m = den * digit - m;
+        if (K <= m * m || (K - m * m) % den)
+            throw std::logic_error("Invalid continued-fraction remainder");
+        den = (K - m * m) / den;
+        digit = (root + m) / den;
+        if (!(0 < digit && digit <= 2 * root))
+            throw std::logic_error("Unexpected continued-fraction digit");
+        Integer next_p = digit * p + u, next_q = digit * q + v;
+        Integer end = next_q - 1;
+        if (end > limit) end = limit;
+        if (q <= end) {
+            Integer bound = (std::labs(norm) * end + (K - 4) * q) / p;
+            if (bound > 1000000 || !norm) throw std::logic_error("Unexpected coordinate bound");
+            const long stop = bound.get_si();
+            for (long b = -stop; b <= stop; ++b) {
+                const long disc = K * b * b + norm * (4 - K);
+                if (disc < 0) continue;
+                const long d = static_cast<long>(square_root(static_cast<Word>(disc)));
+                if (d * d != disc) continue;
+                for (long sign : {1L, -1L}) {
+                    if (sign < 0 && !d) break;
+                    const long numerator = sign * d - mixed * b;
+                    if (numerator % norm) continue;
+                    const long a = numerator / norm;
+                    const Integer y = a * q + b * v;
+                    if (y < q || y > end) continue;
+                    const Integer x = a * p + b * u;
+                    if (x > 0) search.inspect(x, y, k);
+                }
+            }
+        }
+        const long next_norm = digit * digit * norm + 2 * digit * mixed + old_norm;
+        const long next_mixed = digit * norm + mixed;
+        if (std::labs(next_norm) > K || std::labs(next_mixed) > K + 1)
+            throw std::logic_error("Unexpected norm coefficients");
+        old_norm = norm;
+        norm = next_norm;
+        mixed = next_mixed;
+        u = std::move(p); v = std::move(q);
+        p = std::move(next_p); q = std::move(next_q);
+    }
+}
+
+void scan_orbits(Search& search, Word k, const Integer& limit) {
+    Word input_k, count;
+    Integer u, v;
+    if (!(std::cin >> input_k >> u >> v >> count) || input_k != k || u <= 1 || v <= 0
+        || u * u - k * v * v != 1 || count == 0)
+        throw std::logic_error("Invalid Pell unit");
+    std::vector<std::pair<Integer, Integer>> seeds;
+    for (Word i = 0; i != count; ++i) {
+        Integer x, y;
+        if (!(std::cin >> x >> y) || x <= 0 || y <= 0 ||
+            x * x - k * y * y != 4 - Integer(k) || u * x - k * v * y > 0)
+            throw std::logic_error("Invalid first positive norm point");
+        seeds.emplace_back(x, y);
+        while (y <= limit) {
+            search.inspect(x, y, k);
+            Integer next = u * x + k * v * y;
+            y = v * x + u * y;
+            x = std::move(next);
+        }
+    }
+    std::sort(seeds.begin(), seeds.end());
+    if (std::adjacent_find(seeds.begin(), seeds.end()) != seeds.end())
+        throw std::logic_error("Duplicate orbit seed");
+}
+
+int main(int argc, char** argv) try {
+    if (argc < 4 || argc > 6)
+        throw std::invalid_argument("Expected FIRST_K STOP_K BITS [TRIAL_CAP] [orbits]");
+    const Word first = std::stoul(argv[1]), stop = std::stoul(argv[2]), bits = std::stoul(argv[3]);
+    const Word trial = argc >= 5 ? std::stoul(argv[4]) : 2097152;
+    const bool orbits = argc == 6 && std::string(argv[5]) == "orbits";
+    if (first < 5 || stop > 456 || first >= stop || !bits || bits > 45953
+        || trial < 3 || trial > 10000000 || (argc == 6 && !orbits))
+        throw std::invalid_argument("Invalid quotient, height, trial range, or method");
+    const PrimeProducts products(std::max(trial, Search::q_bound));
+    const Integer limit = (Integer(1) << bits) - 1;
+    std::cout << "k\tpoints\tx_mod_sum\ty_mod_sum\tprefixes\tunresolved_r\tsurvivors\n";
+    bool incomplete = false;
+    for (Word k = first; k < stop; ++k) {
+        const Word root = square_root(k);
+        if (root * root == k) continue;
+        Search search{trial, products};
+        if (orbits) scan_orbits(search, k, limit);
+        else scan_bands(search, k, limit);
+        std::cout << k << '\t' << search.points << '\t' << search.sum_x << '\t' << search.sum_y << '\t'
+                  << search.prefixes << '\t' << search.unresolved << '\t' << search.survivors << std::endl;
+        incomplete |= search.unresolved || search.survivors;
+    }
+    if (orbits) {
+        std::string extra;
+        if (std::cin >> extra) throw std::logic_error("Unexpected trailing orbit data");
+    }
+    return incomplete ? 2 : 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
+}
