@@ -199,7 +199,8 @@ def publish(tag, result, titles, bodies):
         title_changed = node.get("title", titles[lang]) != titles[lang]
         if node["body"].rstrip() != body or title_changed:
             if not node["viewerCanUpdate"]:
-                raise RuntimeError(f"The Actions token cannot update the {lang} Discussion")
+                print(f"Skipping unavailable edit to the {lang} Discussion: {post_url(node)}")
+                continue
             fields = {"discussionId": node["id"], "body": body}
             if title_changed:
                 fields["title"] = titles[lang]
