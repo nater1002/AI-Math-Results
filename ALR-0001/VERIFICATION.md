@@ -1,6 +1,6 @@
 # ALR-0001 verification and reproduction
 
-Review completed 2026-12-02. Both statements meet L2 as computer-assisted proofs. The original conjecture is open. Lean checks the algebraic ingredients listed below. The two complete case statements await end-to-end Lean formalization. The mathematical coverage arguments and the executable checks below supply the remaining proof steps. Review was performed by AI and is available for independent human review.
+The original release was reviewed on 2026-12-02. Version 1.2.0 covers all four positions for the single repeated prime. The statements in the bilingual reports have verification level L2. Lean checks the algebraic ingredients listed below. The written coverage arguments and the executable checks supply the remaining proof steps. The original conjecture is open and the full case statements await end-to-end Lean formalization. The review was conducted by AI. There has been no independent human review or peer review.
 
 ## Coverage and arithmetic review
 
@@ -18,9 +18,35 @@ The extension treats $n=pqrs^e$ with four increasing prime bases and every $e\ge
 
 The primary and alternate runs share the third-prime sieve, the mathematical bounds, and the necessary mod-$s$ condition. Their independent first-stage generators agreed byte-for-byte. The two last-window and terminal checks both returned zero witnesses. Six new lemmas passed the kernel, including the mixed bound, the Bernoulli cutoff and the affine tests. The proof uses the written finite reduction and the exact verifier, with full enumeration outside Lean.
 
+## Version 1.2.0 coverage review
+
+For the two interior positions the proof bounds the quotient and last prime, splits the exponent into both parities, and handles the exceptional prefix $3\cdot5^2\cdot7$ separately. The resulting bound $2A(n)-1<2^{7400}$ is independent of the prime-cell cutoffs used in the earlier direct calculations. The denominator bands cover each positive $y$ below that height once. A unimodular basis represents nonprimitive points as well as primitive ones. The coefficient bound is inclusive, and the square-root test retains both signs, with zero tested once. Signed division is exact and each recovered point is checked against its norm. The second enumerator uses SymPy's LMM representatives, normalizes both sign choices, and advances by the fundamental norm-one unit. It compares the complete point sets per quotient and also checks the primary list for duplicates. [Height derivation, enumerator and reconstruction proofs](notes/ordowski224-pell.md)
+
+The searches use Python integers throughout. Both routes use the same bound, parity tests, prime-prefix checks and classification by the valuation of $q$. The second-position terminal computation recovers a pair from its sum and product. A separate implementation uses the valuation sum for the square count and bisects the decreasing function $r+T/r$. For the third position the main computation bisects a strictly increasing function at each eligible exponent. Its alternative enumerates the necessary residues of the two unknown primes, including zero, modulo each sieve prime. A remaining residue possibility would be reported separately as an inconclusive modular check. The recorded run excluded every third-position prefix by this additional test. A small direct search through $y=2048$ for all quotients checks the Pell enumerator, and positive factorization controls exercise both branches through exponent 25. [Primary implementation](experiments/ordowski224_pell.py) · [Alternate terminal tests](experiments/ordowski224_pell_cross.py)
+
+| Quantity | Verification result |
+| --- | --- |
+| Nonsquare quotient values $5\le K\le255$ | 238, split into eight contiguous half-open shards |
+| Positive Pell points | 558,303, with identical sets for each quotient |
+| Eligible second- and third-position prefixes | 629 and 3,277, respectively |
+| Reconstructions passing the terminal tests | 0 in each position |
+| Exceptional $n=525s$, $s>7$ | 13 final-base candidates, all excluded |
+| Independent direct third-position search | 14,619 prime-prefix cells, 22 completed native shards plus the small-prime checks, zero survivors |
+| Separate direct second-position check | 20,709,672 prime entries for $r<100{,}000$, zero survivors |
+| Relaxed interior repeat check | 750 second-position and 4,884 third-position prefixes, zero unresolved |
+| Smallest-prime repeat | 432 quotients, 834,116 points, 507 terminal exclusions, zero survivors and zero unresolved |
+| Relaxed smallest-prime repeat check | Identical point count, 341 relaxed prefixes, zero unresolved |
+| Additional Lean declarations | Two second-position, seven third-position, four Pell, six residue-count and boundary, and one smallest-position declaration, using only standard axioms |
+
+The direct third-position search and the Pell search use different enumeration domains. The Pell search supplies complete coverage for the second position beyond the direct run. The [Pell shard counts](checkpoints/ordowski224-pell/full-range.tsv), [direct third-position counts](checkpoints/ordowski224-third-power/full-range.tsv) and [proof of the direct bounds](notes/ordowski224-third-power.md) give the inputs and outputs for these comparisons.
+
+For the smallest repeat, the quotient bound increases to 455. The strict ratio bounds give an exact finite check of 13,284 parity thresholds, including composite values for the smallest base. This gives a uniform bound on the next prime. The higher-power parity bounds and adjacent-endpoint argument then yield $2A(n)-1<2^{6800}$. All seven quotient shards independently compare the point sets with unit orbits. The relaxed check uses a separately generated prime list, every bounded divisor pair, and a strict cubic upper window for the second prime. The repeated prime count is also computed by its square-unit sum. [Smallest-position proof](notes/ordowski224-smallest-power.md) · [Shard counts](checkpoints/ordowski224-smallest-power/full-range.tsv)
+
+The formal boundary proof starts from the finite set of squares and establishes the congruence exclusion for $n=525s$ for every prime $s>7$. It uses the general result that $(s+1)/2$ divides the core modulus squared minus one. Neither those Lean facts nor the Pell lemmas run the full enumeration. [Lean boundary proof](proofs/Ordowski224Corner.lean)
+
 ## Reproduce from this result directory
 
-The verified environment used x86-64 Linux, Python 3.12.14, GCC 14.2.0 with C++17, GMP 6.3.0, Lean 4.36.0, and Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The Python verifiers require only the standard library. The following commands are for Bash. Put `MATHLIB_CHECKOUT` in the environment before the Lean part and make the above Mathlib revision's imports available.
+The verified environment used x86-64 Linux, Python 3.12.14, GCC 14.2.0 with C++17, GMP 6.3.0, Lean 4.36.0, and Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The independent Pell-orbit check uses SymPy 1.14.0. The main Pell enumerator and the previous Python verifiers use the standard library. The following commands are for Bash. Put `MATHLIB_CHECKOUT` in the environment before the Lean part and make the above Mathlib revision's imports available.
 
 ```bash
 set -euo pipefail
@@ -45,6 +71,29 @@ ordowski_root="$PWD"
 (cd "$MATHLIB_CHECKOUT" && lake env lean -DwarningAsError=true "$ordowski_root/proofs/Ordowski224LargestPower.lean")
 ```
 
+Replay the three new exponent placements from the same result directory in Bash with the dependencies above.
+
+```bash
+set -euo pipefail
+python3 experiments/ordowski224_pell.py --self-check
+python3 experiments/ordowski224_pell.py --cross-check --check-endpoints --bits 7400
+python3 experiments/ordowski224_pell_independent.py --self-check
+python3 experiments/ordowski224_pell_independent.py
+python3 experiments/ordowski224_smallest_power.py --check-bounds
+python3 experiments/ordowski224_smallest_power.py --self-check
+python3 experiments/ordowski224_smallest_power.py --bits 6800 --p-cap 2046 \
+  --q-cap 1604277 --trial-cap 1604277 --cross-check
+python3 experiments/ordowski224_smallest_power.py --bits 6800 --p-cap 2046 \
+  --q-cap 1604277 --relaxed-prefixes
+ordowski_root="$PWD"
+for file in Ordowski224SecondPower Ordowski224ThirdPower Ordowski224Pell \
+  Ordowski224Corner Ordowski224SmallestPower; do
+  (cd "$MATHLIB_CHECKOUT" && lake env lean -DwarningAsError=true "$ordowski_root/proofs/$file.lean")
+done
+```
+
+The Python command can be sharded with `--first-k START --stop-k STOP`. Use the endpoints in the Pell receipt and compare the point and prefix counts. Running each shard separately repeats the same 13 exceptional checks in each shard. They cover 13 distinct cases in total.
+
 | Run | Main counts | Result |
 | --- | --- | --- |
 | Three factors, primary | 7,984 exact pair cells, 9,841 finite windows | Zero candidates, zero unresolved |
@@ -54,6 +103,8 @@ ordowski_root="$PWD"
 | Four factors, independent generator | 39,335 cells, 6,827,388 quadratic tests | Zero ordered odd integer roots |
 | Four factors with repeated largest prime, primary | 18,374 cells, 812 candidates after the mod-$s$ filter | Zero surviving exponents |
 | Four factors with repeated largest prime, alternate | Same 18,374 cells, 812 exact quadratic tests | Zero integer witnesses |
-| Lean | Thirteen declarations, only `propext`, `Classical.choice`, `Quot.sound` | Kernel check passed |
+| Lean in v1.1.0 | Thirteen declarations, only `propext`, `Classical.choice`, `Quot.sound` | Kernel check passed |
 
 The three-factor verified first-prime bound is $p<385$ and the middle-prime bound is $q<64{,}513$. The four-factor primary bounds are $p<2{,}041$, $q<301{,}317$, and $r<4{,}356{,}721{,}044$. The alternate and independent runs use different safe ranges. See the proofs for why each case supports the unbounded theorem statement.
+
+For the square-count proof imports, make Mathlib.Data.ZMod.Basic and Mathlib.Algebra.Field.ZMod available at the pinned revision. The direct third-position C++ replay and the earlier second-position spot checks are in their respective notes.

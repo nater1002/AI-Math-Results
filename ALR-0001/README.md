@@ -1,27 +1,25 @@
-# ALR-0001 | Two cases of Ordowski's square-residue conjecture
+# ALR-0001 | Ordowski's congruence for three primes and four primes with at most one repeated
 
-[简体中文](README.zh-CN.md) · Version 1.1.0 · **L2 computer-assisted proof**
+[简体中文](README.zh-CN.md) · Version 1.2.0 · **L2 computer-assisted proof**
 
-Let $A(n)=|\{x^2\bmod n:0\le x<n\}|$, including zero. Ordowski's conjecture asks whether, for $n>1$, $A(n)(A(n)-1)\mid n^2-1$ holds exactly for odd primes. We prove that the divisibility fails in each of the following cases.
+Let $A(n)$ count the square residues modulo $n$, including zero. Ordowski asks whether the divisibility $A(n)(A(n)-1)\mid n^2-1$ for $n>1$ characterizes the odd primes. [OEIS A000224](https://oeis.org/A000224)
 
-1. $n$ has exactly three distinct prime divisors, with arbitrary positive exponents.
-2. $n=pqrs^e$ for primes $p<q<r<s$ and any integer $e\ge1$. Version 1.1.0 extends the previous squarefree case to every positive exponent on the largest prime.
+**Theorem.** The divisibility fails in both of the following cases.
 
-The unrestricted conjecture remains open. The results were obtained independently in AI-Math-Lab. Priority is unconfirmed. A related Formal Conjectures PR covers at most two distinct prime divisors, and an issue records bounded searches and earlier special cases. [OEIS A000224](https://oeis.org/A000224) · [PR #8773](https://github.com/google-deepmind/formal-conjectures/pull/8773) · [Issue #8766](https://github.com/google-deepmind/formal-conjectures/issues/8766)
+1. $n$ has exactly three distinct prime divisors with arbitrary positive exponents.
+2. $n$ has exactly four distinct prime divisors, and at most one of them has exponent greater than one.
+
+Version 1.2.0 adds the four-prime cases in which only the first, second, or third prime in increasing order is repeated. Earlier versions cover the squarefree case and the case in which only the largest prime is repeated. Four-prime moduli with at least two repeated primes remain outside this result. The unrestricted conjecture is open. [Version 1.1.0](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0001-v1.1.0)
 
 ## Proof and verification
 
-The proofs use square counts, strict quotient bounds and necessary residue conditions. For the new case $e\ge2$, two cell generators produced the same 18,374 cells. The primary run examined 516,959,921 third-prime entries, counting each cell separately. A modular filter retained 812 last-prime and exponent-parity pairs. None passed the prime-power divisibility test. The alternate run computed an exact window center throughout and ruled out all 812 pairs using a quadratic in $s^e$.
+For a hypothetical odd counterexample, set $K=(n^2-1)/(A(n)(A(n)-1))$, $x=2n$ and $y=2A(n)-1$. The square-count formula and ordered prime bounds give $y<2^{7400}$ when the second or third prime repeats, and $y<2^{6800}$ when the smallest prime repeats. In each domain, two enumerators agreed point by point on the positive solutions of $x^2-Ky^2=4-K$. The interior-position runs checked 558,303 points for 238 nonsquare quotients. The smallest-prime runs checked 834,116 points for 432 nonsquare quotients. Exact factor reconstruction excluded all candidates. The two searches overlap in some Pell points and have different reconstruction rules. [Interior proof](notes/ordowski224-pell.md) · [Smallest-prime proof](notes/ordowski224-smallest-power.md) · [Reproduction and checks](VERIFICATION.md)
 
-- [Three-factor proof](notes/ordowski224.md), [four squarefree factors](notes/ordowski224-squarefree4.md), and [four factors with a repeated largest prime](notes/ordowski224-largest-power.md)
-- [Reproduction, exact results, and coverage review](VERIFICATION.md)
-- [Earlier Lean lemmas](proofs/Ordowski224.lean), [new Lean lemmas](proofs/Ordowski224LargestPower.lean), and [references](references/ordowski224.md)
+Lean verifies square-count multiplicativity, the odd-prime count and supporting algebraic inequalities. It also proves the original congruence fails throughout the boundary family $n=525s$ for prime $s>7$. The full case theorems use mathematical reductions and integer enumeration outside Lean. [Lean proofs](proofs)
 
-The supporting Lean declarations passed kernel checking with standard axioms. The complete theorems rely on the written finite reductions and exact enumeration and await end-to-end Lean formalization. Natural next steps are to formalize coverage and to handle a repeated prime in one of the first three positions.
+## Prior work and authorship
 
-## Authorship and review
-
-The research, code and reports were produced principally by autonomous AI in Codex. The AI-Math-Lab maintainer organizes and publishes the results. The validation reported here includes computational cross-checks and AI proof review. Independent human review and peer review have yet to occur.
+Formal Conjectures PR 8773 treats at most two distinct prime factors and proves finiteness for fixed factor count. The Left to Solve project formalized a partial three-factor overlap with one repeated prime. It also gave a four-prime Pell reduction and height bound, leaving the finite exclusion separate. Priority for the results here remains unconfirmed. The research, code and reports were produced mainly by autonomous AI in Codex. The AI-Math-Lab maintainer organizes and publishes them. Computational cross-checks and AI review were performed. Independent human review and peer review are pending. [Sources and scope](references/ordowski224.md)
 
 ## License
 
