@@ -1,0 +1,38 @@
+name: Publish bilingual result announcements
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published ALR release tag, for example ALR-0001-v1.3.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  discussions: write
+
+concurrency:
+  group: ai-math-results-announcements
+  cancel-in-progress: false
+
+jobs:
+  announce:
+    if: >-
+      github.repository == 'nater1002/AI-Math-Results' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'release' && vars.AI_MATH_AUTO_ANNOUNCE == 'true'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Publish the reviewed bilingual pair
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: python3 announcements/publish.py
