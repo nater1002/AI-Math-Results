@@ -40,10 +40,17 @@ def request_json(path, payload=None):
 def graphql(query, **variables):
     response = request_json("/graphql", {"query": query, "variables": variables})
     if response.get("errors"):
-        forbidden = any(error.get("type") == "FORBIDDEN" for error in response["errors"])
-        if forbidden:
-            raise RuntimeError("GitHub refused the Discussions request (FORBIDDEN)")
-        raise RuntimeError("GitHub rejected the Discussions GraphQL request")
+        errors = response["errors"]
+        operation = next((op for op in ("createDiscussion", "updateDiscussion") if op + "(" in query),
+                         "Discussion query")
+        codes = {error.get("type") for error in errors}
+        code = next((value for value in ("FORBIDDEN", "UNPROCESSABLE", "RATE_LIMITED", "NOT_FOUND")
+                     if value in codes), "GRAPHQL_ERROR")
+        messages = " ".join(error.get("message", "") for error in errors).lower()
+        reason = next((label for label in ("resource not accessible by integration",
+                                           "secondary rate limit", "submitted too quickly",
+                                           "invalid", "cannot", "not permitted") if label in messages), "")
+        raise RuntimeError(f"GitHub rejected {operation} ({code})" + (f": {reason}" if reason else ""))
     return response["data"]
 
 
@@ -101,7 +108,7 @@ def list_posts(result):
         repository(owner:"nater1002",name:"AI-Math-Results") {
           id discussionCategories(first:50) { nodes { id name } }
           discussions(first:100,after:$cursor) {
-            nodes { id title url body } pageInfo { hasNextPage endCursor }
+            nodes { id title url body viewerCanUpdate } pageInfo { hasNextPage endCursor }
           }
         }
       }
@@ -161,13 +168,13 @@ def publish(tag, result, titles, bodies):
     create = """
       mutation($repo:ID!,$category:ID!,$title:String!,$body:String!) {
         createDiscussion(input:{repositoryId:$repo,categoryId:$category,title:$title,body:$body}) {
-          discussion { id url body }
+          discussion { id url body viewerCanUpdate }
         }
       }
     """
     update = """
-      mutation($id:ID!,$title:String!,$body:String!) {
-        updateDiscussion(input:{discussionId:$id,title:$title,body:$body}) { discussion { url body title } }
+      mutation($input:UpdateDiscussionInput!) {
+        updateDiscussion(input:$input) { discussion { url body title } }
       }
     """
     marker = f"<!-- {tag} -->"
@@ -189,8 +196,14 @@ def publish(tag, result, titles, bodies):
             refs = " · ".join(f"[{old}]({WEB}/releases/tag/{old})" for old in ordered)
             markers = "\n".join(f"<!-- {old} -->" for old in ordered)
             body += f"\n\n{past_label}\n\n{refs}\n\n{markers}"
-        if node["body"].rstrip() != body or node.get("title", titles[lang]) != titles[lang]:
-            changed = graphql(update, id=node["id"], title=titles[lang], body=body)["updateDiscussion"]["discussion"]
+        title_changed = node.get("title", titles[lang]) != titles[lang]
+        if node["body"].rstrip() != body or title_changed:
+            if not node["viewerCanUpdate"]:
+                raise RuntimeError(f"The Actions token cannot update the {lang} Discussion")
+            fields = {"discussionId": node["id"], "body": body}
+            if title_changed:
+                fields["title"] = titles[lang]
+            changed = graphql(update, input=fields)["updateDiscussion"]["discussion"]
             if changed["body"].rstrip() != body or changed["title"] != titles[lang] or post_url(changed) != post_url(node):
                 raise RuntimeError("GitHub did not preserve the intended announcement")
         print(f"{lang}: {post_url(node)}")
@@ -208,4 +221,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except RuntimeError as error:
+        print(f"::error title=Announcement publication::{error}", flush=True)
+        raise SystemExit(1) from None
