@@ -86,9 +86,11 @@ Integer count_squares(Word p, Word e, const Integer& power) {
 }
 
 struct Search {
-    static constexpr Word q_bound = 1604277;
+    static constexpr Word first_third_q_bound = 1604277;
+    static constexpr Word second_third_q_bound = 44381;
     Word trial_cap;
     const PrimeProducts& primes;
+    bool second_third = false;
     Word points = 0, sum_x = 0, sum_y = 0, prefixes = 0, unresolved = 0, survivors = 0;
 
     void inspect(const Integer& x, const Integer& y, Word k) {
@@ -98,19 +100,21 @@ struct Search {
         if (x.get_ui() % 4 != 2 || mpz_even_p(y.get_mpz_t()) || x < 2 * 3 * 3 * 5 * 7 * 7 * 11)
             return;
         const Integer n = x / 2;
-        const Word p = primes.first(n, 2046);
-        if (!p || !mpz_divisible_ui_p(n.get_mpz_t(), p * p)) return;
+        const Word p = primes.first(n, second_third ? 512 : 2046);
+        if (!p || second_third == bool(mpz_divisible_ui_p(n.get_mpz_t(), p * p))) return;
         const Integer a = (y + 1) / 2;
         Integer t;
         const Word e = mpz_remove(t.get_mpz_t(), n.get_mpz_t(), Integer(p).get_mpz_t());
         const Integer pe = n / t;
         const Integer ap = count_squares(p, e, pe);
         if (!mpz_divisible_p(a.get_mpz_t(), ap.get_mpz_t())) return;
-        const Word q = primes.first(t, q_bound);
-        if (!q || mpz_divisible_ui_p(t.get_mpz_t(), q * q)) return;
-        const Integer b = ap * ((q + 1) / 2);
+        const Word q = primes.first(t, second_third ? second_third_q_bound : first_third_q_bound);
+        if (!q || second_third != bool(mpz_divisible_ui_p(t.get_mpz_t(), q * q))) return;
+        Integer remaining;
+        const Word j = mpz_remove(remaining.get_mpz_t(), t.get_mpz_t(), Integer(q).get_mpz_t());
+        const Integer b = ap * count_squares(q, j, t / remaining);
         if (!mpz_divisible_p(a.get_mpz_t(), b.get_mpz_t())) return;
-        const Integer scale = 4 * pe * q;
+        const Integer scale = 4 * (n / remaining);
         const Integer F = scale * scale;
         const Integer H = k * b * b;
         if (F >= H || F * (q + 3) * (q + 3) <= H * (q + 2) * (q + 2)) return;
@@ -118,13 +122,13 @@ struct Search {
         mpz_sqrt(radical.get_mpz_t(), radical.get_mpz_t());
         const Integer r_bound = (F + radical) / (H - F);
         ++prefixes;
-        const Integer remaining = t / q;
         const Word r = primes.first(remaining, r_bound > trial_cap ? trial_cap : r_bound.get_ui());
         if (!r) {
             if (r_bound > trial_cap) {
                 ++unresolved;
                 std::cerr << "Unresolved r search for K=" << k << ", p=" << p
-                          << ", e=" << e << ", q=" << q << ", cap=" << r_bound << '\n';
+                          << ", p exponent=" << e << ", q=" << q
+                          << ", q exponent=" << j << ", cap=" << r_bound << '\n';
             }
             return;
         }
@@ -134,8 +138,9 @@ struct Search {
         const Integer rf = remaining / s;
         if (b * count_squares(r, f, rf) * ((s + 1) / 2) == a) {
             ++survivors;
-            std::cerr << "Integer survivor K=" << k << ", p=" << p << ", e=" << e
-                      << ", q=" << q << ", r=" << r << ", f=" << f << ", s=" << s << '\n';
+            std::cerr << "Integer survivor K=" << k << ", p=" << p << ", p exponent=" << e
+                      << ", q=" << q << ", q exponent=" << j << ", r=" << r
+                      << ", r exponent=" << f << ", s=" << s << '\n';
         }
     }
 };
@@ -216,29 +221,32 @@ void scan_orbits(Search& search, Word k, const Integer& limit) {
 }
 
 int main(int argc, char** argv) try {
-    if (argc < 4 || argc > 6)
-        throw std::invalid_argument("Expected FIRST_K STOP_K BITS [TRIAL_CAP] [orbits]");
+    if (argc < 4 || argc > 7)
+        throw std::invalid_argument("Expected FIRST_K STOP_K BITS [TRIAL_CAP] [bands|orbits] [second-third]");
     const Word first = std::stoul(argv[1]), stop = std::stoul(argv[2]), bits = std::stoul(argv[3]);
     const Word trial = argc >= 5 ? std::stoul(argv[4]) : 2097152;
-    const bool orbits = argc == 6 && std::string(argv[5]) == "orbits";
+    const std::string method = argc >= 6 ? argv[5] : "bands";
+    const bool second_third = argc == 7 && std::string(argv[6]) == "second-third";
     if (first < 5 || stop > 456 || first >= stop || !bits || bits > 45953
-        || trial < 3 || trial > 10000000 || (argc == 6 && !orbits))
+        || trial < 3 || trial > 10000000 || (method != "bands" && method != "orbits")
+        || (argc == 7 && !second_third))
         throw std::invalid_argument("Invalid quotient, height, trial range, or method");
-    const PrimeProducts products(std::max(trial, Search::q_bound));
+    const PrimeProducts products(std::max(trial, second_third ? Search::second_third_q_bound
+                                                           : Search::first_third_q_bound));
     const Integer limit = (Integer(1) << bits) - 1;
     std::cout << "k\tpoints\tx_mod_sum\ty_mod_sum\tprefixes\tunresolved_r\tsurvivors\n";
     bool incomplete = false;
     for (Word k = first; k < stop; ++k) {
         const Word root = square_root(k);
         if (root * root == k) continue;
-        Search search{trial, products};
-        if (orbits) scan_orbits(search, k, limit);
+        Search search{trial, products, second_third};
+        if (method == "orbits") scan_orbits(search, k, limit);
         else scan_bands(search, k, limit);
         std::cout << k << '\t' << search.points << '\t' << search.sum_x << '\t' << search.sum_y << '\t'
                   << search.prefixes << '\t' << search.unresolved << '\t' << search.survivors << std::endl;
         incomplete |= search.unresolved || search.survivors;
     }
-    if (orbits) {
+    if (method == "orbits") {
         std::string extra;
         if (std::cin >> extra) throw std::logic_error("Unexpected trailing orbit data");
     }
