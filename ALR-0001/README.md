@@ -1,19 +1,23 @@
-# ALR-0001 | Ordowski's congruence for three primes and four primes with at most one repeated
+# ALR-0001 | Ordowski's congruence for three primes and selected four-prime factorizations
 
-[简体中文](README.zh-CN.md) · Version 1.2.0 · **L2 computer-assisted proof**
+[简体中文](README.zh-CN.md) · Version 1.3.0 · **L2 computer-assisted proof**
 
 Let $A(n)$ count the square residues modulo $n$, including zero. Ordowski asks whether the divisibility $A(n)(A(n)-1)\mid n^2-1$ for $n>1$ characterizes the odd primes. [OEIS A000224](https://oeis.org/A000224)
 
-**Theorem.** The divisibility fails in both of the following cases.
+**Theorem.** The divisibility fails in each of the following cases.
 
 1. $n$ has exactly three distinct prime divisors with arbitrary positive exponents.
 2. $n$ has exactly four distinct prime divisors, and at most one of them has exponent greater than one.
 
-Version 1.2.0 adds the four-prime cases in which only the first, second, or third prime in increasing order is repeated. Earlier versions cover the squarefree case and the case in which only the largest prime is repeated. Four-prime moduli with at least two repeated primes remain outside this result. The unrestricted conjecture is open. [Version 1.1.0](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0001-v1.1.0)
+3. $n=pqr^e s^f$, where $p<q<r<s$ are prime and the exponents $e,f$ are both at least two.
+
+Version 1.3.0 adds the third case. Every four-prime factorization with the two smallest primes at exponent one is now covered, together with the other single-repeat positions. The unrestricted conjecture is open. [Version 1.2.0](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0001-v1.2.0)
 
 ## Proof and verification
 
 For a hypothetical odd counterexample, set $K=(n^2-1)/(A(n)(A(n)-1))$, $x=2n$ and $y=2A(n)-1$. The square-count formula and ordered prime bounds give $y<2^{7400}$ when the second or third prime repeats, and $y<2^{6800}$ when the smallest prime repeats. In each domain, two enumerators agreed point by point on the positive solutions of $x^2-Ky^2=4-K$. The interior-position runs checked 558,303 points for 238 nonsquare quotients. The smallest-prime runs checked 834,116 points for 432 nonsquare quotients. Exact factor reconstruction excluded all candidates. The two searches overlap in some Pell points and have different reconstruction rules. [Interior proof](notes/ordowski224-pell.md) · [Smallest-prime proof](notes/ordowski224-smallest-power.md) · [Reproduction and checks](VERIFICATION.md)
+
+For the newly added two-repeat case, a bound on the ordered primes and both exponents gives $y<2^{9470}$. The searches over 238 quotients agree on 714,453 positive Pell points. The primary prefix search retained 587 entries. A separate search allows nonminimal divisor pairs and retained 625 entries. In both searches the third-prime and square-count tests exclude every entry. [Two-largest-prime proof](notes/ordowski224-two-largest.md)
 
 Lean verifies square-count multiplicativity, the odd-prime count and supporting algebraic inequalities. It also proves the original congruence fails throughout the boundary family $n=525s$ for prime $s>7$. The full case theorems use mathematical reductions and integer enumeration outside Lean. [Lean proofs](proofs)
 

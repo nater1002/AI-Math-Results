@@ -44,6 +44,12 @@ For the smallest repeat, the quotient bound increases to 455. The strict ratio b
 
 The formal boundary proof starts from the finite set of squares and establishes the congruence exclusion for $n=525s$ for every prime $s>7$. It uses the general result that $(s+1)/2$ divides the core modulus squared minus one. Neither those Lean facts nor the Pell lemmas run the full enumeration. [Lean boundary proof](proofs/Ordowski224Corner.lean)
 
+## Version 1.3.0 coverage review
+
+For $n=pqr^e s^f$ with $e,f\ge2$, the higher-power window at $s$ bounds the quotient below 256 and the first three bases. To bound $s$, compare the limiting squared scale with $K$. If the limit is higher, first cap $r^{e+1}$, then use its exact rational scale. If the limit is lower, use the limiting scale directly. Each comparison has an integral margin after clearing denominators because the quotient is nonsquare. Once all four prime bases are bounded, the paired correction forces at least one of the two prime powers below $2^{2360}$. Fixing that power gives the bound $2^{7080}$ on the other. This yields $2A(n)-1<2^{9470}$.
+
+The main and orbit searches agree on 714,453 positive points, 587 eligible prefixes, and zero unresolved cases. For every retained prefix the proved bound on the third prime is at most 1,149, within the trial cap of 4,096. The relaxed search uses a separate prime list, a radical-free bound on the second prime and all ordered bounded divisor pairs. It checks 625 prefixes, of which one allows a repeated third prime before the count condition. The repeated-prime square-unit sum rules out that last entry. The relaxed and orbit methods share the SymPy norm-class implementation. The main method instead uses denominator bands. The Lean checks cover the paired correction and the affine last-base identity. [Proof and exact replay](notes/ordowski224-two-largest.md)
+
 ## Reproduce from this result directory
 
 The verified environment used x86-64 Linux, Python 3.12.14, GCC 14.2.0 with C++17, GMP 6.3.0, Lean 4.36.0, and Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The independent Pell-orbit check uses SymPy 1.14.0. The main Pell enumerator and the previous Python verifiers use the standard library. The following commands are for Bash. Put `MATHLIB_CHECKOUT` in the environment before the Lean part and make the above Mathlib revision's imports available.
@@ -108,3 +114,14 @@ The Python command can be sharded with `--first-k START --stop-k STOP`. Use the 
 The three-factor verified first-prime bound is $p<385$ and the middle-prime bound is $q<64{,}513$. The four-factor primary bounds are $p<2{,}041$, $q<301{,}317$, and $r<4{,}356{,}721{,}044$. The alternate and independent runs use different safe ranges. See the proofs for why each case supports the unbounded theorem statement.
 
 For the square-count proof imports, make Mathlib.Data.ZMod.Basic and Mathlib.Algebra.Field.ZMod available at the pinned revision. The direct third-position C++ replay and the earlier second-position spot checks are in their respective notes.
+
+Replay the two-repeat case with the same dependency versions.
+
+~~~bash
+python3 experiments/ordowski224_two_largest.py --self-check
+python3 experiments/ordowski224_two_largest.py --bits 9470
+python3 experiments/ordowski224_two_largest.py --bits 9470 --orbits
+python3 experiments/ordowski224_two_largest.py --bits 9470 --relaxed-prefixes
+ordowski_root="$PWD"
+(cd "$MATHLIB_CHECKOUT" && lake env lean -DwarningAsError=true "$ordowski_root/proofs/Ordowski224TwoLargest.lean")
+~~~
