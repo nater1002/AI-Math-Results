@@ -1,6 +1,6 @@
 # ALR-0001 | Ordowski's congruence for three primes and selected four-prime factorizations
 
-[简体中文](README.zh-CN.md) · Version 1.7.0 · **L2 computer-assisted proof**
+[简体中文](README.zh-CN.md) · Version 1.8.0 · **L2 computer-assisted proof**
 
 Let $A(n)$ count the square residues modulo $n$, including zero. Ordowski asks whether the divisibility $A(n)(A(n)-1)\mid n^2-1$ for $n>1$ characterizes the odd primes. [OEIS A000224](https://oeis.org/A000224)
 
@@ -21,7 +21,11 @@ Let $A(n)$ count the square residues modulo $n$, including zero. Ordowski asks w
 
 8. $n=pq^e r s^f$, where $p<q<r<s$ are prime and the exponents $e,f$ are both at least two.
 
-Version 1.7.0 adds the seventh and eighth cases. Together the results exclude all moduli with four distinct prime divisors and at most two repeated primes. The unrestricted conjecture is open. [Version 1.6.0](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0001-v1.6.0)
+9. $n=p^e q^f r^g s$, where $p<q<r<s$ are prime and $e,f,g\ge2$.
+
+10. $n=pq^e r^f s^g$, where $p<q<r<s$ are prime and $e,f,g\ge2$.
+
+Version 1.8.0 adds the ninth and tenth cases, where either the largest or the smallest prime has exponent one and the other three primes repeat. The unrestricted conjecture is open. [Version 1.7.0](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0001-v1.7.0)
 
 ## Proof and verification
 
@@ -38,6 +42,10 @@ For the two smallest repeated primes the bound calculation gives $2A(n)-1<2^{108
 For the smallest and largest repeated primes, the ordered quotient windows yield explicit bounds on all four primes. The joint and single-exponent tail bounds give $y<2^{1387}$. The two Pell generators and a separate prime-prefix implementation agree on 170,221 points across all 432 nonsquare quotients, with zero surviving prefixes. [Proof and reproduction](notes/ordowski224-first-last-power.md)
 
 For the second and largest repeated primes, sharper ordered bounds give $y<2^{1191}$. Both Pell generators agree on 89,939 points across 238 nonsquare quotients. A separate Python replay confirms that neither of the two retained prefixes admits a third-prime divisor within its exact bound. [Proof and reproduction](notes/ordowski224-second-last-power.md)
+
+For the three smallest repeated primes, exact bounds on the ordered primes and the three powers give $y<2^{83963}$. Two inversions give the same 48,431 prime-prefix cells over 153 admissible nonsquare quotients. Both Pell enumerators cover 3,018,348 positive points in this domain. No point passes the necessary prefix tests. [Proof and reproduction](notes/ordowski224-first-three-power.md)
+
+For the three largest repeated primes, the ordered windows bound all four bases. The integral quotient gap gives $y<2^{3248}$. Two Pell enumerators and a separate Python prefix check cover 86,886 points over 102 quotients. No point passes the prefix tests. [Proof and reproduction](notes/ordowski224-largest-three-power.md)
 
 Lean verifies square-count multiplicativity, the odd-prime count and supporting algebraic inequalities. It also proves the original congruence fails throughout the boundary family $n=525s$ for prime $s>7$. The full case theorems use mathematical reductions and integer enumeration outside Lean. [Lean proofs](proofs)
 

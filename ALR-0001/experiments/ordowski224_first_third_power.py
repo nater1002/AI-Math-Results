@@ -72,12 +72,12 @@ def exact_bounds(radical_free):
     return cells, max_p, max_q, max_r, max_numerator
 
 
-def orbit_seeds(first, stop):
+def orbit_seeds(first, stop, eligible=None):
     """Print the first positive point on each generalized Pell orbit."""
     from sympy.solvers.diophantine.diophantine import diop_DN
 
     for k in range(first, stop):
-        if isqrt(k)**2 == k:
+        if isqrt(k)**2 == k or (eligible is not None and k not in eligible):
             continue
         u, v = map(int, diop_DN(k, 1)[0])
         seeds = set()
@@ -154,18 +154,23 @@ if __name__ == '__main__':
     parser.add_argument('--first-k', type=int, default=5)
     parser.add_argument('--stop-k', type=int, default=456)
     parser.add_argument('--orbit-seeds', action='store_true')
+    parser.add_argument('--quotient-table', help='use only quotient values in this prefix table')
     parser.add_argument('--check-bounds', action='store_true')
     parser.add_argument('--radical-free', action='store_true')
     args = parser.parse_args()
     if not 1 <= args.bits <= 45953 or not 3 <= args.trial_cap <= 10**7:
         parser.error('Expected 1..45953 bits and a prime trial cap of at most 10^7')
-    quotient_stop = 656 if args.orbit_seeds else 456
+    quotient_stop = 743 if args.orbit_seeds else 456
     if not 5 <= args.first_k < args.stop_k <= quotient_stop:
         parser.error(f'Expected a nonempty quotient interval contained in [5, {quotient_stop})')
     if args.check_bounds:
         print(exact_bounds(args.radical_free))
     elif args.orbit_seeds:
-        orbit_seeds(args.first_k, args.stop_k)
+        eligible = None
+        if args.quotient_table:
+            with open(args.quotient_table) as rows:
+                eligible = {int(row.split()[0]) for row in rows}
+        orbit_seeds(args.first_k, args.stop_k, eligible)
     else:
         result = scan(args.bits, args.trial_cap, args.cross_check, args.first_k, args.stop_k)
         for key, value in sorted(result.items()):
