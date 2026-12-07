@@ -89,20 +89,25 @@ struct PrefixGroup {
     std::vector<Word> bounds;
 };
 
+struct PrefixLimits {
+    Word rows, max_k, max_p, max_q, max_r;
+};
+
 struct PrefixTable {
     std::vector<std::vector<Word>> p_bases;
     std::vector<std::vector<PrefixGroup>> second;
 
     PrefixTable() = default;
 
-    explicit PrefixTable(const char* path, bool large) : p_bases(743), second(743) {
+    explicit PrefixTable(const char* path, PrefixLimits cap)
+        : p_bases(cap.max_k + 1), second(cap.max_k + 1) {
         std::ifstream input(path);
         if (!input) throw std::runtime_error("Cannot open prefix table");
         Word k, p, q, r, old_k = 0, old_p = 0, old_q = 0, rows = 0;
         std::vector<Word> bases, bounds;
         while (input >> k >> p >> q >> r) {
-            if (k < 5 || k > (large ? 337 : 742) || p < 3 || p > (large ? 1013 : 1523)
-                || q <= p || q > (large ? 66541 : 1200403) || r <= q || r > (large ? 87810522UL : 140172696753UL) || std::tie(k,p,q) <= std::tie(old_k,old_p,old_q))
+            if (k < 5 || k > cap.max_k || p < 3 || p > cap.max_p
+                || q <= p || q > cap.max_q || r <= q || r > cap.max_r || std::tie(k,p,q) <= std::tie(old_k,old_p,old_q))
                 throw std::runtime_error("Invalid prefix table row");
             if (k != old_k || p != old_p) {
                 if (!bases.empty()) second[old_k].push_back({PrimeProducts(std::move(bases)), std::move(bounds)});
@@ -113,7 +118,7 @@ struct PrefixTable {
             old_k = k; old_p = p; old_q = q;
             ++rows;
         }
-        if (!input.eof() || rows != (large ? 16919 : 48431)) throw std::runtime_error("Incomplete prefix table");
+        if (!input.eof() || rows != cap.rows) throw std::runtime_error("Incomplete prefix table");
         second[old_k].push_back({PrimeProducts(std::move(bases)), std::move(bounds)});
     }
 };
@@ -137,7 +142,7 @@ Integer count_square_units(Word p, Word e, const Integer& power) {
     return start + Integer((p - 1) / 2) * p * (e % 2 ? p : 1) * (terms / divisor);
 }
 
-enum class Placement { first_third, second_third, first_second, first_last, second_last, first_three, largest_three };
+enum class Placement { first_third, second_third, first_second, first_last, second_last, first_three, largest_three, second_simple, third_simple, all_repeat };
 
 Word second_base_cap(Placement placement) {
     switch (placement) {
@@ -148,6 +153,9 @@ Word second_base_cap(Placement placement) {
     case Placement::second_last: return 22193;
     case Placement::first_three: return 1200403;
     case Placement::largest_three: return 66541;
+    case Placement::second_simple: return 600203;
+    case Placement::third_simple: return 600217;
+    case Placement::all_repeat: return 1800641;
     }
     throw std::logic_error("Unknown exponent placement");
 }
@@ -212,6 +220,13 @@ struct Search {
         if (table && table->p_bases[k].empty()) return;
         const Integer n = x / 2;
         const bool largest_three = placement == Placement::largest_three;
+        const bool last_two_repeat = largest_three || placement == Placement::second_simple
+                                     || placement == Placement::all_repeat;
+        const bool q_repeats = placement == Placement::first_second || placement == Placement::second_third
+                               || placement == Placement::second_last || placement == Placement::first_three
+                               || largest_three || placement == Placement::third_simple
+                               || placement == Placement::all_repeat;
+        const bool sum_squares = relaxed || (bisect && (last_two_repeat || placement == Placement::third_simple));
         const Word p_cap = largest_three ? 1013 : (placement == Placement::first_three ? 1523 : 2046);
         Word p = 0;
         const PrefixGroup* group = nullptr;
@@ -233,16 +248,14 @@ struct Search {
         Integer t;
         const Word e = mpz_remove(t.get_mpz_t(), n.get_mpz_t(), Integer(p).get_mpz_t());
         const Integer pe = n / t;
-        const Integer ap = relaxed ? count_square_units(p, e, pe) : count_squares(p, e, pe);
+        const Integer ap = sum_squares ? count_square_units(p, e, pe) : count_squares(p, e, pe);
         if (!mpz_divisible_p(a.get_mpz_t(), ap.get_mpz_t())) return;
-        const Word q = group ? group->primes.first(t, second_base_cap(placement), true)
+        const Word q = group ? group->primes.first(t, second_base_cap(placement), q_repeats)
                              : primes.first(t, second_base_cap(placement));
-        if (!q || (placement == Placement::first_second || placement == Placement::second_third
-                   || placement == Placement::second_last || placement == Placement::first_three || largest_three)
-                      != bool(mpz_divisible_ui_p(t.get_mpz_t(), q * q))) return;
+        if (!q || q_repeats != bool(mpz_divisible_ui_p(t.get_mpz_t(), q * q))) return;
         Integer remaining;
         const Word j = mpz_remove(remaining.get_mpz_t(), t.get_mpz_t(), Integer(q).get_mpz_t());
-        const Integer aq = relaxed ? count_square_units(q, j, t / remaining)
+        const Integer aq = sum_squares ? count_square_units(q, j, t / remaining)
                                    : count_squares(q, j, t / remaining);
         const Integer b = ap * aq;
         if (!mpz_divisible_p(a.get_mpz_t(), b.get_mpz_t())) return;
@@ -261,7 +274,7 @@ struct Search {
             }
             return;
         }
-        if (largest_three) {
+        if (last_two_repeat) {
             const Word lo = q+2, hi = q+3;
             if (F >= H || F*hi*hi*hi*hi <= H*lo*lo*lo*lo) return;
             ++prefixes;
@@ -288,14 +301,17 @@ struct Search {
             Integer last;
             const Word f = mpz_remove(last.get_mpz_t(), remaining.get_mpz_t(), Integer(r).get_mpz_t());
             if (r <= q || f < 2 || last <= r) return;
-            const Integer c = b * count_squares(r,f,remaining/last);
+            const Integer power = remaining/last;
+            const Integer ar = sum_squares ? count_square_units(r, f, power) : count_squares(r, f, power);
+            const Integer c = b * ar;
             if (mpz_divisible_p(a.get_mpz_t(),c.get_mpz_t()) && repeated_last(last,a/c,r,bisect)) {
                 ++survivors;
                 std::cerr << "Integer survivor K=" << k << ", p=" << p << ", q=" << q << ", r=" << r << '\n';
             }
             return;
         }
-        const bool last_repeats = placement == Placement::first_last || placement == Placement::second_last;
+        const bool last_repeats = placement == Placement::first_last || placement == Placement::second_last
+                                  || placement == Placement::third_simple;
         if (last_repeats) {
             if (F <= H || F * (q + 2) * (q + 2) >= H * (q + 3) * (q + 3)) return;
         } else if (F >= H || F * (q + 3) * (q + 3) <= H * (q + 2) * (q + 2)) return;
@@ -435,16 +451,36 @@ int main(int argc, char** argv) try {
     if (name == "first-three" || relaxed) placement = Placement::first_three;
     const bool largest_three = name == "largest-three";
     if (largest_three) placement = Placement::largest_three;
-    const Word stop_cap = largest_three ? 338 : (placement == Placement::first_three ? 743 : 656);
-    const Word bits_cap = largest_three ? 3248 : (placement == Placement::first_three ? 83963 : 45953);
+    Word stop_cap = 656, bits_cap = 45953;
+    PrefixLimits limits{};
+    bool requires_table = false;
+    if (placement == Placement::first_three) {
+        stop_cap = 743; bits_cap = 83963; limits = {48431, 742, 1523, 1200403, 140172696753UL};
+    }
+    if (largest_three) {
+        requires_table = true;
+        stop_cap = 338; bits_cap = 3248; limits = {16919, 337, 1013, 66541, 87810522};
+    }
+    if (name == "second-simple") {
+        placement = Placement::second_simple; requires_table = true;
+        stop_cap = 527; bits_cap = 4272; limits = {61149, 526, 1013, 600203, 12469304357UL};
+    }
+    if (name == "third-simple") {
+        placement = Placement::third_simple; requires_table = true;
+        stop_cap = 653; bits_cap = 5033; limits = {45880, 652, 1013, 600217, 838117486815UL};
+    }
+    if (name == "all-repeat") {
+        placement = Placement::all_repeat; requires_table = true;
+        stop_cap = 1058; bits_cap = 14881; limits = {96599, 1057, 2029, 1800641, 280345393508UL};
+    }
     if (first < 5 || stop > stop_cap || first >= stop || !bits || bits > bits_cap
-        || trial < 3 || trial > 10000000 || (argc == 8 && !largest_three && placement != Placement::first_three) || (largest_three && argc != 8)
+        || trial < 3 || trial > 10000000 || (argc == 8 && !limits.rows) || (requires_table && argc != 8)
         || (method != "bands" && method != "orbits")
         || (name != "first-third" && name != "second-third" && name != "first-second"
-            && name != "first-last" && name != "second-last" && name != "first-three" && !relaxed && !largest_three))
+            && name != "first-last" && name != "second-last" && name != "first-three" && !relaxed && !requires_table))
         throw std::invalid_argument("Invalid quotient, height, trial range, or method");
     const PrimeProducts products(std::max(trial, second_base_cap(placement)));
-    const PrefixTable table = argc == 8 ? PrefixTable(argv[7], largest_three) : PrefixTable();
+    const PrefixTable table = argc == 8 ? PrefixTable(argv[7], limits) : PrefixTable();
     const Integer limit = (Integer(1) << bits) - 1;
     std::cout << "k\tpoints\tx_mod_sum\ty_mod_sum\tprefixes\tunresolved_r\tsurvivors\n";
     bool incomplete = false;

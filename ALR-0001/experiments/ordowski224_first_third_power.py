@@ -160,7 +160,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if not 1 <= args.bits <= 45953 or not 3 <= args.trial_cap <= 10**7:
         parser.error('Expected 1..45953 bits and a prime trial cap of at most 10^7')
-    quotient_stop = 743 if args.orbit_seeds else 456
+    quotient_stop = 1058 if args.orbit_seeds else 456
     if not 5 <= args.first_k < args.stop_k <= quotient_stop:
         parser.error(f'Expected a nonempty quotient interval contained in [5, {quotient_stop})')
     if args.check_bounds:

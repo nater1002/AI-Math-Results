@@ -1,6 +1,6 @@
-# ALR-0001 | Ordowski's congruence for three primes and selected four-prime factorizations
+# ALR-0001 | Ordowski's congruence for three and four distinct prime factors
 
-[简体中文](README.zh-CN.md) · Version 1.8.0 · **L2 computer-assisted proof**
+[简体中文](README.zh-CN.md) · Version 1.9.0 · **L2 computer-assisted proof**
 
 Let $A(n)$ count the square residues modulo $n$, including zero. Ordowski asks whether the divisibility $A(n)(A(n)-1)\mid n^2-1$ for $n>1$ characterizes the odd primes. [OEIS A000224](https://oeis.org/A000224)
 
@@ -25,7 +25,11 @@ Let $A(n)$ count the square residues modulo $n$, including zero. Ordowski asks w
 
 10. $n=pq^e r^f s^g$, where $p<q<r<s$ are prime and $e,f,g\ge2$.
 
-Version 1.8.0 adds the ninth and tenth cases, where either the largest or the smallest prime has exponent one and the other three primes repeat. The unrestricted conjecture is open. [Version 1.7.0](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0001-v1.7.0)
+11. $n=p^a q r^c s^d$, where $p<q<r<s$ are prime and $a,c,d\ge2$.
+12. $n=p^a q^b r s^d$, where $p<q<r<s$ are prime and $a,b,d\ge2$.
+13. $n=p^a q^b r^c s^d$, where $p<q<r<s$ are prime and $a,b,c,d\ge2$.
+
+These cases exclude every modulus with exactly three or exactly four distinct prime factors, for all positive exponents. The unrestricted conjecture is open. [Version 1.8.0](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0001-v1.8.0)
 
 ## Proof and verification
 
@@ -47,7 +51,9 @@ For the three smallest repeated primes, exact bounds on the ordered primes and t
 
 For the three largest repeated primes, the ordered windows bound all four bases. The integral quotient gap gives $y<2^{3248}$. Two Pell enumerators and a separate Python prefix check cover 86,886 points over 102 quotients. No point passes the prefix tests. [Proof and reproduction](notes/ordowski224-largest-three-power.md)
 
-Lean verifies square-count multiplicativity, the odd-prime count and supporting algebraic inequalities. It also proves the original congruence fails throughout the boundary family $n=525s$ for prime $s>7$. The full case theorems use mathematical reductions and integer enumeration outside Lean. [Lean proofs](proofs)
+For the last three placements, the ordered windows bound the third prime and split its range at an irrational endpoint to bound the largest prime. The resulting heights are $y<2^{4272}$, $y<2^{5033}$ and $y<2^{14881}$. Both Pell generators and the Python replay cover 107,234, 131,099 and 702,632 points, respectively. The 64 prefixes in the first run have no admissible third-prime divisor, and the other two runs retain none. [Proof and reproduction](notes/ordowski224-final-four.md)
+
+Lean verifies square-count multiplicativity, the odd-prime-power formula, the divisibility-to-Pell equivalence, and supporting algebraic inequalities. The certificate prototype proves generic negative-norm orbit coverage and verifies example height shards. [Certificate and scope](notes/ordowski224-pell-certificate.md) It also proves the original congruence fails throughout the boundary family $n=525s$ for prime $s>7$. The full case theorems use mathematical reductions and integer enumeration outside Lean. [Lean proofs](proofs)
 
 ## Prior work and authorship
 
