@@ -1,6 +1,6 @@
 # ALR-0001 | Ordowski's congruence for three primes and selected four-prime factorizations
 
-[简体中文](README.zh-CN.md) · Version 1.5.0 · **L2 computer-assisted proof**
+[简体中文](README.zh-CN.md) · Version 1.6.0 · **L2 computer-assisted proof**
 
 Let $A(n)$ count the square residues modulo $n$, including zero. Ordowski asks whether the divisibility $A(n)(A(n)-1)\mid n^2-1$ for $n>1$ characterizes the odd primes. [OEIS A000224](https://oeis.org/A000224)
 
@@ -15,7 +15,9 @@ Let $A(n)$ count the square residues modulo $n$, including zero. Ordowski asks w
 
 5. $n=pq^e r^f s$, where $p<q<r<s$ are prime and the exponents $e,f$ are both at least two.
 
-Version 1.5.0 adds the fifth case. Earlier versions cover the other listed factorizations. The unrestricted conjecture is open. [Version 1.4.0](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0001-v1.4.0)
+6. $n=p^e q^f r s$, where $p<q<r<s$ are prime and the exponents $e,f$ are both at least two.
+
+Version 1.6.0 adds the sixth case. Thus among four distinct primes with the largest at exponent one, all cases with at most two repeated primes are covered. The unrestricted conjecture is open. [Version 1.5.0](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0001-v1.5.0)
 
 ## Proof and verification
 
@@ -26,6 +28,8 @@ For the case where the two largest primes repeat, a bound on the ordered primes 
 For the first and third repeated primes, two exact computations agree on a bound from 34,639 prime-prefix cells. The resulting height is $y<2^{9512}$. Denominator-band enumeration and generalized Pell orbits agree on the count and modular coordinate sums at each of the 432 nonsquare quotients, covering 1,166,702 positive points in each run. Three entries reach the third-prime verification step. None survives. [First-and-third-prime proof and reproduction](notes/ordowski224-first-third-power.md)
 
 For the second and third repeated primes, exact interval inversion yields 15,777 prefix and parity cells and a refined bound $y<2^{8021}$. The two Pell enumeration routes agree on 670,223 positive points across 270 nonsquare quotients. No candidate survives the prefix check. Lean checks the uniform bound on the quotient scale. [Second-and-third-prime proof and reproduction](notes/ordowski224-second-third-power.md)
+
+For the two smallest repeated primes the bound calculation gives $2A(n)-1<2^{10853}$. The two norm-point enumerations agree at each of the 628 nonsquare quotients, covering 1,787,147 positive points in each run. No candidate survives the prefix checks. Lean verifies the joint exponent-tail scale and the ordered factor-sum identities. [Proof and reproduction](notes/ordowski224-first-second-power.md)
 
 Lean verifies square-count multiplicativity, the odd-prime count and supporting algebraic inequalities. It also proves the original congruence fails throughout the boundary family $n=525s$ for prime $s>7$. The full case theorems use mathematical reductions and integer enumeration outside Lean. [Lean proofs](proofs)
 
