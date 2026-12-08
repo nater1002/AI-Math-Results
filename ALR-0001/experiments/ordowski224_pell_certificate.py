@@ -7,15 +7,24 @@ def lean_points(points):
     return '[' + ', '.join(f'({x},{y})' for x, y in points) + ']'
 
 
-def generate(block, lo, hi):
+def read_seed_block(block):
+    if len(block) < 4:
+        raise ValueError('Expected one complete seed block')
     k, u, v, count = block[:4]
     if k <= 4 or u <= 1 or v <= 0 or u*u-k*v*v != 1:
         raise ValueError('Expected a positive norm-one unit for k > 4')
-    if not 1 <= lo < hi or count < 1 or len(block) != 4+2*count:
-        raise ValueError('Expected one complete seed block and a nonempty positive shard')
+    if count < 1 or len(block) != 4+2*count:
+        raise ValueError('Expected one complete seed block')
     seeds = list(zip(block[4::2], block[5::2]))
     if any(x <= 0 or y <= 0 for x, y in seeds):
         raise ValueError('Expected positive seeds')
+    return k, u, v, seeds
+
+
+def generate(block, lo, hi):
+    k, u, v, seeds = read_seed_block(block)
+    if not 1 <= lo < hi:
+        raise ValueError('Expected a nonempty positive shard')
     fuel, max_height = 0, 1
     while max_height < hi:
         fuel += 1

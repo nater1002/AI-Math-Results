@@ -86,6 +86,10 @@ The ordered quotient windows and exact third-prime splitting bound every remaini
 
 The Lean kernel checks the original finite-set odd-prime-power formula, divisibility-to-Pell equivalence, and the coverage and soundness theorems for a seed and height-shard checker. Two height shards at $K=5$ are checked from an explicit seed. The classification enumerations and the coverage of the infinite prime-and-exponent families remain outside Lean. [Verification scope and generated sample](notes/ordowski224-pell-certificate.md)
 
+## Version 1.10.0 coverage review
+
+Lean checks the denominator band chain, integral coordinate search and exact seed coverage, then proves equivalence between the finite orbit scan and the norm equation in the specified height interval. The actual three-repeat placement with first-power second prime has four kernel-checked quotients at height $1\le y<2^{4272}$. The counts are 779, 1,103, 415 and 815, and the checker also establishes distinctness and verifies the terminal exclusion using 148 externally derived prime-bound rows. The conditional exclusion is over the original finite-set square count. Applying the bounds and row membership to every counterexample remains part of the L2 classification proof. [Compact certificates, limitations, and replay](notes/ordowski224-pell-bands.md)
+
 ## Reproduce from this result directory
 
 The verified environment used x86-64 Linux, Python 3.12.14, GCC 14.2.0 with C++17, GMP 6.3.0, Lean 4.36.0, and Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The independent Pell-orbit check uses SymPy 1.14.0. The main Pell enumerator and the previous Python verifiers use the standard library. The following commands are for Bash. Put `MATHLIB_CHECKOUT` in the environment before the Lean part and make the above Mathlib revision's imports available.

@@ -1,6 +1,6 @@
 # ALR-0001 | Ordowski's congruence for three and four distinct prime factors
 
-[简体中文](README.zh-CN.md) · Version 1.9.0 · **L2 computer-assisted proof**
+[简体中文](README.zh-CN.md) · Version 1.10.0 · **L2 computer-assisted proof**
 
 Let $A(n)$ count the square residues modulo $n$, including zero. Ordowski asks whether the divisibility $A(n)(A(n)-1)\mid n^2-1$ for $n>1$ characterizes the odd primes. [OEIS A000224](https://oeis.org/A000224)
 
@@ -53,7 +53,7 @@ For the three largest repeated primes, the ordered windows bound all four bases.
 
 For the last three placements, the ordered windows bound the third prime and split its range at an irrational endpoint to bound the largest prime. The resulting heights are $y<2^{4272}$, $y<2^{5033}$ and $y<2^{14881}$. Both Pell generators and the Python replay cover 107,234, 131,099 and 702,632 points, respectively. The 64 prefixes in the first run have no admissible third-prime divisor, and the other two runs retain none. [Proof and reproduction](notes/ordowski224-final-four.md)
 
-Lean verifies square-count multiplicativity, the odd-prime-power formula, the divisibility-to-Pell equivalence, and supporting algebraic inequalities. The certificate prototype proves generic negative-norm orbit coverage and verifies example height shards. [Certificate and scope](notes/ordowski224-pell-certificate.md) It also proves the original congruence fails throughout the boundary family $n=525s$ for prime $s>7$. The full case theorems use mathematical reductions and integer enumeration outside Lean. [Lean proofs](proofs)
+Lean verifies square-count multiplicativity, the odd-prime-power formula, the divisibility-to-Pell equivalence, and supporting algebraic inequalities. The denominator-band certificates now cover the full height $1\le y<2^{4272}$ at $K=295,318,337,362$, with 3,112 distinct positive points. They certify the final divisibility exclusion conditional on the prime-prefix bounds. Lean also proves the original congruence fails throughout the boundary family $n=525s$ for prime $s>7$. The complete classification still uses external finite reductions and integer enumeration. [Four kernel-checked quotients](notes/ordowski224-pell-bands.md) · [Lean proofs](proofs)
 
 ## Prior work and authorship
 

@@ -222,27 +222,33 @@ theorem orbit_points_sound {k u v : ℤ} (hk : 0 < k) (hu : 0 < u) (hv : 0 < v)
     · exact ih (by dsimp [Advance]; positivity) (by dsimp [Advance]; positivity)
         ((norm_advance seed huv).trans hn) hz
 
-theorem shard_sound {k u v lo hi : ℤ} (hk : 0 < k) (hu : 0 < u) (hv : 0 < v)
-    (huv : u^2-k*v^2=1) {proposed : List Point} (hc : CheckSeeds k u v proposed = true)
+theorem shard_sound_of_seeds {k u v lo hi : ℤ} (hk : 0 < k) (hu : 0 < u) (hv : 0 < v)
+    (huv : u^2-k*v^2=1) {proposed : List Point} (seeds_sound : ∀ seed ∈ proposed, Seed k u v seed)
     {fuel : ℕ} {z : Point} (hz : z ∈ ScanShard k u v proposed fuel lo hi) :
     0 < z.1 ∧ 0 < z.2 ∧ Norm k z = 4-k ∧ lo ≤ z.2 ∧ z.2 < hi := by
   obtain ⟨hscan, hbox⟩ := List.mem_filter.mp hz
   obtain ⟨seed, hs, hrep⟩ := List.mem_flatMap.mp hscan
-  have hc' : proposed.all (SeedTest k u v) = true := (Bool.and_eq_true_iff.mp hc).2
-  have hseed : Seed k u v seed := by
-    unfold Seed
-    exact of_decide_eq_true (List.all_eq_true.mp hc' seed hs)
+  have hseed := seeds_sound seed hs
   obtain ⟨hx,hy,hn⟩ := orbit_points_sound hk hu hv huv hseed.1 hseed.2.1 hseed.2.2.1 hrep
   exact ⟨hx,hy,hn, of_decide_eq_true hbox⟩
 
+theorem shard_sound {k u v lo hi : ℤ} (hk : 0 < k) (hu : 0 < u) (hv : 0 < v)
+    (huv : u^2-k*v^2=1) {proposed : List Point} (hc : CheckSeeds k u v proposed = true)
+    {fuel : ℕ} {z : Point} (hz : z ∈ ScanShard k u v proposed fuel lo hi) :
+    0 < z.1 ∧ 0 < z.2 ∧ Norm k z = 4-k ∧ lo ≤ z.2 ∧ z.2 < hi := by
+  apply shard_sound_of_seeds hk hu hv huv ?_ hz
+  intro seed hs
+  unfold Seed
+  exact of_decide_eq_true (List.all_eq_true.mp (Bool.and_eq_true_iff.mp hc).2 seed hs)
+
 /-- A certified domain covers all positive norm points in the half-open height shard. -/
-theorem shard_complete {k u v lo hi : ℤ} (hk : 4 < k) (hu : 1 < u) (hv : 0 < v)
-    (huv : u^2-k*v^2 = 1) {proposed : List Point} (hc : CheckSeeds k u v proposed = true)
+theorem shard_complete_of_seeds {k u v lo hi : ℤ} (hk : 4 < k) (hu : 1 < u) (hv : 0 < v)
+    (huv : u^2-k*v^2 = 1) {proposed : List Point} (seeds_complete : ∀ seed, Seed k u v seed → seed ∈ proposed)
     {fuel : ℕ} (hcap : hi ≤ u^fuel) (z : Point) (hx : 0 < z.1) (hy : 0 < z.2)
     (hn : Norm k z = 4-k) (hlo : lo ≤ z.2) (hhi : z.2 < hi) :
     z ∈ ScanShard k u v proposed fuel lo hi := by
   obtain ⟨seed, hs, j, _, hj⟩ := orbit_complete hk hu hv huv z hx hy hn
-  have hsMem := checked_seed_coverage hk hu hv huv hc hs
+  have hsMem := seeds_complete seed hs
   have hpow := (iterate_growth (show 0 < k by omega) hu hv seed hs.1 hs.2.1 j).2
   rw [hj] at hpow
   have jlt : j < fuel := by
@@ -253,6 +259,14 @@ theorem shard_complete {k u v lo hi : ℤ} (hk : 4 < k) (hu : 1 < u) (hv : 0 < v
   refine ⟨List.mem_flatMap.mpr ⟨seed, hsMem, ?_⟩, decide_eq_true ⟨hlo,hhi⟩⟩
   rw [← hj]
   exact mem_orbit_points _ _ jlt
+
+theorem shard_complete {k u v lo hi : ℤ} (hk : 4 < k) (hu : 1 < u) (hv : 0 < v)
+    (huv : u^2-k*v^2 = 1) {proposed : List Point} (hc : CheckSeeds k u v proposed = true)
+    {fuel : ℕ} (hcap : hi ≤ u^fuel) (z : Point) (hx : 0 < z.1) (hy : 0 < z.2)
+    (hn : Norm k z = 4-k) (hlo : lo ≤ z.2) (hhi : z.2 < hi) :
+    z ∈ ScanShard k u v proposed fuel lo hi :=
+  shard_complete_of_seeds hk hu hv huv (fun _ hs => checked_seed_coverage hk hu hv huv hc hs)
+    hcap z hx hy hn hlo hhi
 
 /-- An external exclusion test contributes only via a kernel-reduced Boolean scan. -/
 theorem checked_shard_exclusion {k u v lo hi : ℤ} (hk : 4 < k) (hu : 1 < u) (hv : 0 < v)

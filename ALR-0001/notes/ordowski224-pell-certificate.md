@@ -30,3 +30,5 @@ python3 experiments/ordowski224_first_third_power.py --first-k 5 --stop-k 6 --or
 ~~~
 
 The prime-power file verifies the recurrence and formula for the same original finite set as OEIS/224. It uses the standard odd prime-power unit cyclicity theorem in Mathlib and the unit/nonunit partition, an approach also used in [Left to Solve PR #9720](https://github.com/lefttosolve2/open-math-agents/pull/9720). On a lean cache with only the previous modules, fetch the `Mathlib.RingTheory.ZMod.UnitsCyclic` cache module in the pinned Mathlib checkout.
+
+The [compact band certificate](ordowski224-pell-bands.md) now implements this seed replacement and checks four full-height quotient jobs from the classification.

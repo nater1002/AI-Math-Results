@@ -1,7 +1,5 @@
-ALR-0001 v1.9.0 completes the computer-assisted classification of Ordowski's congruence for exactly four distinct prime factors and arbitrary positive exponents. The three new placements cover the two interior first-power primes and the all-repeat case.
+ALR-0001 v1.10.0 adds Lean kernel certificates for the four quotients that retained prefixes in the computation for $n=p^a q r^c s^d$.
 
-Two exact Pell generators and a separate Python replay agree across all three domains. Lean checks the odd-prime-power count, the Pell equivalence, and the generic orbit and height-shard certificate theorems.
-
-**L2 computer-assisted proof.** The large classification enumerations run outside Lean. The unrestricted conjecture remains open. Priority is unconfirmed, and independent human peer review is pending.
+Unimodular denominator bands certify the starting orbits. The checker verifies the entire height $1\le y<2^{4272}$ at $K=295,318,337,362$ and the terminal exclusion conditional on the published prime-prefix bounds. The 16-pattern four-prime classification has verification level L2. The unrestricted conjecture is open.
 
 [English report and reproduction]({{RESULT}}/README.md) · [Release]({{RELEASE}})
