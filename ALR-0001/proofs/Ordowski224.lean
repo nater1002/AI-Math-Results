@@ -82,7 +82,7 @@ theorem square_quotient_bound {n a t : ℤ} (hn : 0 < n) (ha : 0 < a) (ht : 2 < 
   have hmul := mul_nonneg (show 0 ≤ x - 2 * n - 1 by omega) hsum.le
   nlinarith only [hprod, hdiff, hmul]
 
-private theorem quotient_ratio_bounds {n a k : ℚ} (ha : 1 < a) (hn : a < n ^ 2)
+theorem quotient_ratio_bounds {n a k : ℚ} (ha : 1 < a) (hn : a < n ^ 2)
     (heq : n ^ 2 - 1 = k * a * (a - 1)) :
     (n / a) ^ 2 < k ∧ k < (n / a * (1 + 1 / (2 * (a - 1)))) ^ 2 := by
   have ha0 : 0 < a := by linarith

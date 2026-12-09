@@ -1,6 +1,6 @@
 # ALR-0001 | Ordowski's congruence for three and four distinct prime factors
 
-[简体中文](README.zh-CN.md) · Version 1.10.0 · **L2 computer-assisted proof**
+[简体中文](README.zh-CN.md) · Version 1.11.0 · **L2 computer-assisted proof**
 
 Let $A(n)$ count the square residues modulo $n$, including zero. Ordowski asks whether the divisibility $A(n)(A(n)-1)\mid n^2-1$ for $n>1$ characterizes the odd primes. [OEIS A000224](https://oeis.org/A000224)
 
@@ -54,6 +54,8 @@ For the three largest repeated primes, the ordered windows bound all four bases.
 For the last three placements, the ordered windows bound the third prime and split its range at an irrational endpoint to bound the largest prime. The resulting heights are $y<2^{4272}$, $y<2^{5033}$ and $y<2^{14881}$. Both Pell generators and the Python replay cover 107,234, 131,099 and 702,632 points, respectively. The 64 prefixes in the first run have no admissible third-prime divisor, and the other two runs retain none. [Proof and reproduction](notes/ordowski224-final-four.md)
 
 Lean verifies square-count multiplicativity, the odd-prime-power formula, the divisibility-to-Pell equivalence, and supporting algebraic inequalities. The denominator-band certificates now cover the full height $1\le y<2^{4272}$ at $K=295,318,337,362$, with 3,112 distinct positive points. They certify the final divisibility exclusion conditional on the prime-prefix bounds. Lean also proves the original congruence fails throughout the boundary family $n=525s$ for prime $s>7$. The complete classification still uses external finite reductions and integer enumeration. [Four kernel-checked quotients](notes/ordowski224-pell-bands.md) · [Lean proofs](proofs)
+
+For odd $n=p^a q r^c s^d$ with $p<q<r<s$ prime and $a,c,d\ge2$, version 1.11.0 gives a full Lean kernel proof that $n^2-1\ne337A(n)(A(n)-1)$. It derives the prime bounds from the original square-count definition, checks six Pell seeds and 90 prime pairs, and excludes every orbit index through modular periods. The 16 third-prime branches are covered in the kernel. This quotient-specific result is L3. The complete classification remains L2. [Proof and replay](notes/ordowski224-pell-modular.md)
 
 ## Prior work and authorship
 

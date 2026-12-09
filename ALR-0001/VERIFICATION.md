@@ -1,6 +1,6 @@
 # ALR-0001 verification and reproduction
 
-The original release was reviewed on 2026-12-02. Version 1.2.0 covers all four positions for the single repeated prime. The statements in the bilingual reports have verification level L2. Lean checks the algebraic ingredients listed below. The written coverage arguments and the executable checks supply the remaining proof steps. The original conjecture is open and the full case statements await end-to-end Lean formalization. The review was conducted by AI. There has been no independent human review or peer review.
+The original release was reviewed on 2026-12-02. The complete three- and four-prime classification uses L2 computer-assisted proofs. Version 1.11.0 adds a scoped L3 theorem for quotient 337, detailed below. The full classification awaits end-to-end Lean formalization, and the original conjecture remains open. AI conducted the mathematical and computational review. Independent human review and peer review remain pending.
 
 ## Coverage and arithmetic review
 
@@ -89,6 +89,10 @@ The Lean kernel checks the original finite-set odd-prime-power formula, divisibi
 ## Version 1.10.0 coverage review
 
 Lean checks the denominator band chain, integral coordinate search and exact seed coverage, then proves equivalence between the finite orbit scan and the norm equation in the specified height interval. The actual three-repeat placement with first-power second prime has four kernel-checked quotients at height $1\le y<2^{4272}$. The counts are 779, 1,103, 415 and 815, and the checker also establishes distinctness and verifies the terminal exclusion using 148 externally derived prime-bound rows. The conditional exclusion is over the original finite-set square count. Applying the bounds and row membership to every counterexample remains part of the L2 classification proof. [Compact certificates, limitations, and replay](notes/ordowski224-pell-bands.md)
+
+## Height-free check for quotient 337
+
+The generated theorem proves the original quotient equation impossible for odd $n=p^a q r^c s^d$, ordered prime factors and $a,c,d\ge2$. It derives the exact $p,q,r$ ranges from the square-count formula using rational inequalities. The kernel verifies the six positive orbit seeds, all 90 first-prime pairs and all 16 necessary third-prime branches. It checks 2,418 modular state visits, proving the modular obstruction on the entire orbit from each seed. The generator supplies only certificate data. Lean checks the final result using `propext`, `Classical.choice` and `Quot.sound`, so this statement is L3. The other three quotients retain their bounded certificates, and the overall L2 classification is unchanged. [Proof and replay](notes/ordowski224-pell-modular.md) · [Checkpoint](checkpoints/ordowski224-pell-modular/quotient337.tsv)
 
 ## Reproduce from this result directory
 

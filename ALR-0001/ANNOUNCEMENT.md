@@ -1,5 +1,5 @@
-ALR-0001 v1.10.0 adds Lean kernel certificates for the four quotients that retained prefixes in the computation for $n=p^a q r^c s^d$.
+ALR-0001 v1.11.0 proves in Lean that the quotient $337$ is impossible for odd $n=p^a q r^c s^d$ with ordered prime factors and $a,c,d\ge2$.
 
-Unimodular denominator bands certify the starting orbits. The checker verifies the entire height $1\le y<2^{4272}$ at $K=295,318,337,362$ and the terminal exclusion conditional on the published prime-prefix bounds. The 16-pattern four-prime classification has verification level L2. The unrestricted conjecture is open.
+The kernel derives the prime bounds from the definition of the square-residue count. It checks 90 prime pairs and the modular obstructions on all six positive Pell orbits. This quotient-specific theorem is L3. The complete three- and four-prime classification remains L2, and the unrestricted conjecture remains open. Priority and independent human review remain unconfirmed.
 
-[English report and reproduction]({{RESULT}}/README.md) · [Release]({{RELEASE}})
+[Report](README.md) · [Proof and replay](notes/ordowski224-pell-modular.md)
