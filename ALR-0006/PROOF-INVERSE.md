@@ -1,6 +1,6 @@
 # Inverting the last prime in a quotient interval
 
-This reduction works for any positive quotient $K$. Its current application is the five-prime branch of Ordowski's conjecture with least prime $3$. The Lean theorem `five_with_three_quotient1822` proves that a candidate with second prime $p\ge4687$ must have quotient $1822$ and exponent at least eight at $3$. The two exact searches below exclude $5150\le p<6918$, bringing the L2 cutoff to 5150. The accompanying Lean statements cover the quotient reduction, monotone prime-power ratios and last-prime bounds.
+This reduction works for any positive quotient $K$. Its current application is the five-prime branch of Ordowski's conjecture with least prime $3$. The Lean theorem `five_with_three_quotient1822` proves that a candidate with second prime $p\ge4687$ must have quotient $1822$ and exponent at least eight at $3$. The two exact searches below exclude $4687\le p<6918$, bringing the L2 cutoff to 4687. The accompanying Lean statements cover the quotient reduction, monotone prime-power ratios and last-prime bounds.
 
 ## Recover a last-prime window without imposing a height bound
 
@@ -52,4 +52,10 @@ $$ (4m^2-KC^2)s^2-2KC(C-1)s-KC(C-2)-4=0. $$
 
 The verifier checks the integer discriminant in that case. For any fixed exponent tuple it can also test the original integer equation directly. Any remaining equation candidate, missing range, or unclosed interval raises an error. The raw receipts can be regenerated, with only aggregate counts retained in Git.
 
-For $5150\le p<6918$ the routes agree on 9,646,384 admissible prefix triples and 293,126,105 prefix-and-anchor cells. They send the same 171,197 fixed last-prime cells and 25,956 wider cells to unrounded verification. All are excluded. The finite search is outside Lean. For the precise ranges and replay, see `checkpoints/ordowski224-quotient1822/inversion.tsv` in the laboratory or `inversion.tsv` in the release.
+For $4687\le p<6918$ the routes agree on 19,874,598 admissible prefix triples and 602,321,182 prefix-and-anchor cells. They send the same 823,135 fixed last-prime cells and 121,524 wider cells to unrounded verification. All are excluded. The finite search is outside Lean. For the precise ranges and replay, see `checkpoints/ordowski224-quotient1822/inversion.tsv` in the laboratory or `inversion.tsv` in the release.
+
+## An independent count-divisor obstruction at quotient 1822
+
+For any positive integers $n,A$, if $27\mid n$ and $23\mid A$, then $n^2-1\ne1822A(A-1)$. This assertion has an independent, complete Lean proof in `Ordowski224Quotient1822Guard.lean`. Set $x=2n$ and $y=2A-1$. The positive Pell equation has six seeds, checked by the existing denominator-band method. Four of the orbits fail $3\mid x$. On the remaining two, the admissible index phases for $x\equiv0\pmod{27}$ are $\{0,3\}$ and $\{2,5\}$ modulo six. The phases for $y\equiv-1\pmod{46}$ are $\{2\}$ and $\{3\}$ modulo six, respectively. The projected phases are disjoint in each orbit. The complete periods and seed coverage are checked in the kernel. The independent replay recomputes the seed set by both the band algorithm and the generalized Pell method, then checks the two periodic conditions directly.
+
+At $3^a$, the square count obeys $8A(3^a)=3^{a+1}+5$ for even $a$ and $3^{a+1}+7$ for odd $a$. Since $3^{22}\equiv1\pmod{184}$, the residues $5$ and $8$ modulo $22$ force $23\mid A(3^a)$. The proof checks the divisibility at the two endpoint residues and propagates by the period. In each class $a\ge3$. If $3^a\parallel n$, multiplicativity gives $23\mid A(n)$, so quotient 1822 is impossible. The corollary also holds for $a=8$ in every five-prime case of the reduction. It requires no bound on the other primes or their exponents.

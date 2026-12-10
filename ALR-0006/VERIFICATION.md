@@ -16,14 +16,17 @@ trap 'rm -rf -- "$tmp"' EXIT
       Ordowski224PrimePower Ordowski224PellBands Ordowski224PellApplication \
       Ordowski224PellModular Ordowski224PowerRatio Ordowski224 Ordowski224PairedDensity \
       Ordowski224FiveWithThree Ordowski224Quotient1786 Ordowski224AnchorQuotients \
-      Ordowski224LastPrimeWindow; do
+      Ordowski224LastPrimeWindow Ordowski224AlignedDivisors Ordowski224Quotient1822Guard; do
       lean --root="$1/proofs" -DwarningAsError=true -o "$2/$module.olean" "$1/proofs/$module.lean"
     done' bash "$repo" "$tmp")
 python3 experiments/ordowski224_quotient1786_orbits.py
 python3 experiments/ordowski224_quotient1822_upper.py
+python3 experiments/ordowski224_quotient1822.py
 ~~~
 
 Across the four quotients the replay checks 112 contiguous bands and 9,500 coefficient values with exact integer arithmetic. The band method and the separate SymPy LMM method agree on 26 seeds. A modular scan checks the complete cycles, with the return verified separately by repeated squaring. The quotient endpoints at 9,371 agree for rational and cross-product comparisons. Lean verifies its own coefficient, periodic and endpoint checks, with no dependency on Python or SymPy.
+
+The quotient-1822 count-divisor proof adds 47 exact bands and 4,161 coefficient values, with six seeds reproduced by both algorithms. The Python replay checks the disjoint residue-index masks and independently evaluates the two exponent classes modulo 22. Lean verifies the same implications from the original square count with the three standard axioms listed above.
 
 The second Python script verifies the L2 extension. It checks the quotient and prime bounds, then compares an exponent split using rational product bounds with a direct exponent search using integer cross-products and valuation slices. Both find 43 admissible primes and 6,113 possible tuples after the asymptotic bound, with zero survivors after checking all exponent families. This extension has no Lean certificate yet.
 
