@@ -9,3 +9,5 @@
 - [ALR-0003 | Ordowski 同余的五素因子第二素因子界](ALR-0003/README.zh-CN.md) · L3 <!-- ALR-0003 -->
 
 - [ALR-0004 | Ordowski 同余中商为 1786 的局部可解性](ALR-0004/README.zh-CN.md) · L3 <!-- ALR-0004 -->
+
+- [ALR-0005 | Ordowski 猜想中的素数幂计数分支](ALR-0005/README.zh-CN.md) · L3 <!-- ALR-0005 -->
