@@ -11,3 +11,5 @@
 - [ALR-0004 | Local solubility of the quotient 1786 in Ordowski's congruence](ALR-0004/README.md) · L3 <!-- ALR-0004 -->
 
 - [ALR-0005 | Prime-power square counts in Ordowski's conjecture](ALR-0005/README.md) · L3 <!-- ALR-0005 -->
+
+- [ALR-0006 | Exact Pell-orbit exclusions for four Ordowski quotients](ALR-0006/README.md) · L3 <!-- ALR-0006 -->

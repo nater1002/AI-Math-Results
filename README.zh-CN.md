@@ -11,3 +11,5 @@
 - [ALR-0004 | Ordowski 同余中商为 1786 的局部可解性](ALR-0004/README.zh-CN.md) · L3 <!-- ALR-0004 -->
 
 - [ALR-0005 | Ordowski 猜想中的素数幂计数分支](ALR-0005/README.zh-CN.md) · L3 <!-- ALR-0005 -->
+
+- [ALR-0006 | 用 Pell 轨道精确排除 Ordowski 猜想的四个商](ALR-0006/README.zh-CN.md) · L3 <!-- ALR-0006 -->
