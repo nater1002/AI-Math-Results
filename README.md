@@ -7,3 +7,5 @@
 - [ALR-0002 | Paired prime powers in Ordowski's congruence](ALR-0002/README.md) · L3 <!-- ALR-0002 -->
 
 - [ALR-0003 | Second-prime cutoffs for Ordowski's congruence with five prime factors](ALR-0003/README.md) · L3 <!-- ALR-0003 -->
+
+- [ALR-0004 | Local solubility of the quotient 1786 in Ordowski's congruence](ALR-0004/README.md) · L3 <!-- ALR-0004 -->
