@@ -19,8 +19,11 @@ trap 'rm -rf -- "$tmp"' EXIT
       lean --root="$1/proofs" -DwarningAsError=true -o "$2/$module.olean" "$1/proofs/$module.lean"
     done' bash "$repo" "$tmp")
 python3 experiments/ordowski224_quotient1786_orbits.py
+python3 experiments/ordowski224_quotient1822_upper.py
 ~~~
 
 Across the four quotients the replay checks 112 contiguous bands and 9,500 coefficient values with exact integer arithmetic. The band method and the separate SymPy LMM method agree on 26 seeds. A modular scan checks the complete cycles, with the return verified separately by repeated squaring. The quotient endpoints at 9,371 agree for rational and cross-product comparisons. Lean verifies its own coefficient, periodic and endpoint checks, with no dependency on Python or SymPy.
 
-[Statement and proof](PROOF.md) · [Sources](SOURCES.md)
+The second Python script verifies the L2 extension. It checks the quotient and prime bounds, then compares an exponent split using rational product bounds with a direct exponent search using integer cross-products and valuation slices. Both find 43 admissible primes and 6,113 possible tuples after the asymptotic bound, with zero survivors after checking all exponent families. This extension has no Lean certificate yet.
+
+[L3 proof](PROOF.md) · [L2 extension](PROOF-9200.md) · [Sources](SOURCES.md)

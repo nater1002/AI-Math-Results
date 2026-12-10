@@ -1,10 +1,10 @@
 # ALR-0006 | Exact Pell-orbit exclusions for four Ordowski quotients
 
-Version 1.0.0 · **L3, complete Lean proof for the stated exclusion**. [简体中文](README.zh-CN.md)
+Version 1.1.0 · **L2 at 9,200 and L3 at 9,371**. [简体中文](README.zh-CN.md)
 
-Let $A(n)$ count square residues modulo $n$, including zero. If $n$ has exactly five distinct prime factors, its least prime is 3, and its second prime is at least $9{,}371$, then $A(n)(A(n)-1)$ does not divide $n^2-1$. All exponents may be arbitrary positive integers. This lowers the unconditional cutoff from $755{,}836$. [Previous cutoff](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0003-v1.0.0)
+Let $A(n)$ count square residues modulo $n$, including zero. If $n$ has exactly five distinct prime factors, its least prime is 3, and its second prime is at least $9{,}200$, then $A(n)(A(n)-1)$ does not divide $n^2-1$. All exponents may be arbitrary positive integers. Lean checks the cutoff at $9{,}371$. The extension across $9200\le p<9371$ uses two exact implementations to exclude 6,113 prime tuples and all exponent families after reducing to quotient 1822. Its finite search is outside Lean. [L2 extension](PROOF-9200.md) · [Previous release](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0006-v1.0.0)
 
-The proof excludes the equation $n^2-1=KA(A-1)$ for positive integers $n,A$ under these conditions.
+The Lean proof excludes the equation $n^2-1=KA(A-1)$ for positive integers $n,A$ under these conditions.
 
 | Quotient $K$ | Sufficient condition for exclusion |
 | ---: | --- |
