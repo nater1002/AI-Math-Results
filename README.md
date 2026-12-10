@@ -5,3 +5,5 @@
 - [ALR-0001 | Ordowski's congruence for three and four distinct prime factors](ALR-0001/README.md) · L2 <!-- ALR-0001 -->
 
 - [ALR-0002 | Paired prime powers in Ordowski's congruence](ALR-0002/README.md) · L3 <!-- ALR-0002 -->
+
+- [ALR-0003 | Second-prime cutoffs for Ordowski's congruence with five prime factors](ALR-0003/README.md) · L3 <!-- ALR-0003 -->
