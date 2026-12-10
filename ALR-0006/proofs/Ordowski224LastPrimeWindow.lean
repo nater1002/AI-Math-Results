@@ -122,9 +122,56 @@ theorem last_repeated_window {s L U V R : ℚ} (hs : 5 ≤ s) (hL : 0 ≤ L)
   rw [hE,one_mul] at hprop
   exact ⟨hL1,by nlinarith only [hcleared],by nlinarith only [hprop]⟩
 
+/-- Bound the smaller of two ordered final primes using a density interval for the
+prefix. The same two tests cover every first-power and repeated-power pairing. -/
+theorem two_last_density_window {r L U V R S : ℚ} (hr : 5 ≤ r) (hL : 0 ≤ L)
+    (hLV : L ≤ V) (hVU : V ≤ U)
+    (hRlo : 1-2/r ≤ R) (hRhi : R ≤ 1+2/(r-1))
+    (hSlo : 1-2/r ≤ S) (hShi : S ≤ 1+2/(r-1))
+    (hLow : 1-1/r^2 < V*(R*S)) (hHigh : V*(R*S) < 1) :
+    (L-1)*r < 4*L ∧ (1-U)*(r-1) < 5*U+1 := by
+  have hp : 0 < r := by linarith
+  have hp1 : 0 < r-1 := by linarith
+  have hU := hL.trans (hLV.trans hVU)
+  have hl0 : 0 ≤ 1-2/r := by
+    have hh : 2/r ≤ 1 := (div_le_iff₀ hp).mpr (by linarith)
+    linarith
+  have hrS := hl0.trans hSlo
+  have hr0 := hl0.trans hRlo
+  have hprodL : 1-4/r ≤ R*S := calc
+    _ ≤ (1-2/r)*(1-2/r) := by
+      rw [show 4/r = 2*(2/r) by ring]
+      nlinarith only [sq_nonneg (2/r)]
+    _ ≤ _ := mul_le_mul hRlo hSlo hl0 hr0
+  have hprodU : R*S ≤ 1+5/(r-1) := calc
+    _ ≤ (1+2/(r-1))*(1+2/(r-1)) :=
+      mul_le_mul hRhi hShi hrS (by positivity)
+    _ = 1+4/(r-1)+(4/(r-1))/(r-1) := by field_simp; ring
+    _ ≤ _ := by
+      have hfour : 4/(r-1) ≤ 1 := (div_le_iff₀ hp1).mpr (by linarith)
+      have hdiv := div_le_div_of_nonneg_right hfour hp1.le
+      rw [show 5/(r-1) = 4/(r-1)+1/(r-1) by ring]
+      linarith only [hdiv]
+  have huL := (mul_le_mul_of_nonneg_left hprodL hL).trans
+    (mul_le_mul_of_nonneg_right hLV (mul_nonneg hr0 hrS))
+  have hl := mul_lt_mul_of_pos_right (huL.trans_lt hHigh) hp
+  have hl' : L*(1-4/r)*r = L*(r-4) := by field_simp
+  rw [hl', one_mul] at hl
+  have huU := (mul_le_mul_of_nonneg_right hVU (mul_nonneg hr0 hrS)).trans
+    (mul_le_mul_of_nonneg_left hprodU hU)
+  have herr : 1/r^2 ≤ 1/(r-1) :=
+    (div_le_div_iff₀ (by positivity) hp1).mpr (by nlinarith)
+  have hu' : 1-1/(r-1) < U*(1+5/(r-1)) := by linarith only [herr, hLow.trans_le huU]
+  have hclear := mul_lt_mul_of_pos_right hu' hp1
+  have ha : (1-1/(r-1))*(r-1) = r-2 := by field_simp; ring
+  have hb : U*(1+5/(r-1))*(r-1) = U*(r-1+5) := by field_simp
+  rw [ha,hb] at hclear
+  exact ⟨by nlinarith only [hl], by nlinarith only [hclear]⟩
+
 #print axioms last_first_power_window
 #print axioms last_repeated_ratio_bounds
 #print axioms repeated_prime_last_ratio
 #print axioms last_repeated_window
+#print axioms two_last_density_window
 
 end Ordowski224

@@ -188,31 +188,31 @@ theorem three_grid_9371 {a k : ℕ} {P : ℚ} (ha : 0 < a) (hP : 9371 ≤ P) (hk
     omega
   · interval_cases a <;> simp [endpoints9371,endpoints] at hL hU <;> omega
 
-private def endpoints4687 (a : ℕ) : ℕ × ℕ :=
+private def endpoints4076 (a : ℕ) : ℕ × ℕ :=
   if 7 ≤ a then (1813,1831) else if a = 4 then (1741,1759) else endpoints9371 a
 
-theorem three_grid_4687 {a k : ℕ} {P : ℚ} (ha : 0 < a) (hP : 4687 ≤ P) (hk : k % 9 = 4)
+theorem three_grid_4076 {a k : ℕ} {P : ℚ} (ha : 0 < a) (hP : 4076 ≤ P) (hk : k % 9 = 4)
     (hl : threeCenter a * gridLo P < k) (hu : (k:ℚ)*gridHi P < threeCenter a) :
     (a = 3 ∧ k = 1543) ∨ (a = 4 ∧ k = 1750) ∨ (a = 5 ∧ k = 1786) ∨
       (a = 6 ∧ k = 1813) ∨ (8 ≤ a ∧ k = 1822) := by
-  obtain ⟨hL,hU⟩ := checked_three_grid_bounds (endpoints := endpoints4687) ha (by norm_num) hP
+  obtain ⟨hL,hU⟩ := checked_three_grid_bounds (endpoints := endpoints4076) ha (by norm_num) hP
     (by norm_num [gridLo]) (by norm_num [gridHi]) hl hu (by decide +kernel) (by
       intro j hj
-      simp [endpoints4687,hj]
+      simp [endpoints4076,hj]
       norm_num [gridLo,gridHi])
   by_cases ht : 7 ≤ a
-  · simp [endpoints4687,ht] at hL hU
+  · simp [endpoints4076,ht] at hL hU
     have hk' : k = 1822 := by omega
     have ha' : 8 ≤ a := by
       by_contra! h
       have he : a = 7 := by omega
       rw [he,hk',exactCenter_eq] at hu
-      have hmono := (grid_mono (by norm_num : (0:ℚ)<4687) hP).2
+      have hmono := (grid_mono (by norm_num : (0:ℚ)<4076) hP).2
       have hbound := (mul_le_mul_of_nonneg_left hmono (by norm_num : (0:ℚ) ≤ 1822)).trans_lt hu
-      have hcheck : exactCenter 7 ≤ (1822:ℚ)*gridHi 4687 := by decide +kernel
+      have hcheck : exactCenter 7 ≤ (1822:ℚ)*gridHi 4076 := by decide +kernel
       exact (not_lt_of_ge hcheck) hbound
     exact Or.inr (Or.inr (Or.inr (Or.inr ⟨ha',hk'⟩)))
-  · interval_cases a <;> simp [endpoints4687,endpoints9371,endpoints] at hL hU <;> omega
+  · interval_cases a <;> simp [endpoints4076,endpoints9371,endpoints] at hL hU <;> omega
 
 theorem three_grid_exclusion {a k : ℕ} {P : ℚ} (ha : 0 < a) (hP : 755836 ≤ P)
     (hk : k % 9 = 4) (hl : threeCenter a * gridLo P < k)
@@ -406,16 +406,16 @@ theorem five_with_three_reduction_9371 {n a p q r s b c d e k : ℕ}
   obtain ⟨hk,hl,hu⟩ := three_five_window hform hp hq hr hs (by omega) hpq hqr hrs ha hb hc hd he hquot
   exact three_grid_9371 ha (by exact_mod_cast hP) hk hl hu
 
-theorem five_with_three_reduction_4687 {n a p q r s b c d e k : ℕ}
+theorem five_with_three_reduction_4076 {n a p q r s b c d e k : ℕ}
     (hform : n = 3^a*p^b*q^c*r^d*s^e)
     (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hs : s.Prime)
-    (hP : 4687 ≤ p) (hpq : p < q) (hqr : q < r) (hrs : r < s)
+    (hP : 4076 ≤ p) (hpq : p < q) (hqr : q < r) (hrs : r < s)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (he : 0 < e)
     (hquot : n^2-1 = k*residueCount n*(residueCount n-1)) :
     (a = 3 ∧ k = 1543) ∨ (a = 4 ∧ k = 1750) ∨ (a = 5 ∧ k = 1786) ∨
       (a = 6 ∧ k = 1813) ∨ (8 ≤ a ∧ k = 1822) := by
   obtain ⟨hk,hl,hu⟩ := three_five_window hform hp hq hr hs (by omega) hpq hqr hrs ha hb hc hd he hquot
-  exact three_grid_4687 ha (by exact_mod_cast hP) hk hl hu
+  exact three_grid_4076 ha (by exact_mod_cast hP) hk hl hu
 
 /-- An unconditional second-smallest-prime cutoff for the branch with least prime 3. -/
 theorem five_with_three_exclusion {n a p q r s b c d e : ℕ}
@@ -433,11 +433,11 @@ theorem five_with_three_exclusion {n a p q r s b c d e : ℕ}
 #print axioms quotient_mod_nine_of_three_dvd
 #print axioms three_grid
 #print axioms three_grid_9371
-#print axioms three_grid_4687
+#print axioms three_grid_4076
 #print axioms three_grid_exclusion
 #print axioms five_with_three_reduction
 #print axioms five_with_three_reduction_9371
-#print axioms five_with_three_reduction_4687
+#print axioms five_with_three_reduction_4076
 #print axioms five_with_three_exclusion
 
 end Ordowski224

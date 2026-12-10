@@ -237,11 +237,11 @@ theorem five_with_three_exclusion_9371 {n a p q r s b c d e : ℕ}
     exact quotient1813_excluded_of_nine_dvd hn0 h9 hquot
 
 /-- The exact quotient and anchor exponent of any five-prime candidate
-whose least prime is 3 and whose second prime is at least 4687. -/
-theorem five_with_three_quotient1822 {n a p q r s b c d e k : ℕ}
+whose least prime is 3 and whose second prime is at least 4076. -/
+theorem five_with_three_quotient1822_from4076 {n a p q r s b c d e k : ℕ}
     (hform : n = 3^a*p^b*q^c*r^d*s^e)
     (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hs : s.Prime)
-    (hP : 4687 ≤ p) (hpq : p < q) (hqr : q < r) (hrs : r < s)
+    (hP : 4076 ≤ p) (hpq : p < q) (hqr : q < r) (hrs : r < s)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (he : 0 < e)
     (hquot : n^2-1 = k*residueCount n*(residueCount n-1)) :
     8 ≤ a ∧ k = 1822 := by
@@ -249,7 +249,7 @@ theorem five_with_three_quotient1822 {n a p q r s b c d e k : ℕ}
   have hn : n = 3^a*m := by simpa [m,mul_assoc] using hform
   have hmc : 0 < m ∧ (3:ℕ).Coprime m := three_cofactor hp hq hr hs (by omega) hpq hqr hrs
   obtain ⟨hm,hcop⟩ := hmc
-  rcases five_with_three_reduction_4687 hform hp hq hr hs hP hpq hqr hrs ha hb hc hd he hquot with
+  rcases five_with_three_reduction_4076 hform hp hq hr hs hP hpq hqr hrs ha hb hc hd he hquot with
     ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | h
   · exact (quotient1543_anchor_excluded hn hm (hcop.pow_left _) hquot).elim
   · exact (quotient1750_anchor_excluded hn hm (hcop.pow_left _) hquot).elim
@@ -259,6 +259,17 @@ theorem five_with_three_quotient1822 {n a p q r s b c d e k : ℕ}
     exact (quotient1813_excluded_of_nine_dvd hn0 h9 hquot).elim
   · exact h
 
+/-- The earlier quotient threshold, retained for existing callers. -/
+theorem five_with_three_quotient1822 {n a p q r s b c d e k : ℕ}
+    (hform : n = 3^a*p^b*q^c*r^d*s^e)
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hs : s.Prime)
+    (hP : 4687 ≤ p) (hpq : p < q) (hqr : q < r) (hrs : r < s)
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (he : 0 < e)
+    (hquot : n^2-1 = k*residueCount n*(residueCount n-1)) :
+    8 ≤ a ∧ k = 1822 :=
+  five_with_three_quotient1822_from4076 hform hp hq hr hs (by omega) hpq hqr hrs ha hb hc hd he hquot
+
+#print axioms five_with_three_quotient1822_from4076
 #print axioms quotient1543_norm_excluded
 #print axioms quotient1750_norm_excluded
 #print axioms quotient1813_norm_excluded

@@ -136,9 +136,13 @@ std::vector<bool> squares(int prime) {
 }
 
 std::vector<int> reciprocity_primes(int start, int stop) {
-    const auto possible_divisor = sieve(1001);
+    int divisor_stop = 2;
+    while (divisor_stop <= (stop-1)/divisor_stop) {
+        ++divisor_stop;
+    }
+    const auto possible_divisor = sieve(divisor_stop);
     std::vector<int> divisors;
-    for (int d = 3; d < 1001; d += 2) {
+    for (int d = 3; d < divisor_stop; d += 2) {
         if (possible_divisor[d]) {
             divisors.push_back(d);
         }

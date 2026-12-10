@@ -12,9 +12,9 @@ namespace {
 
 using namespace ordowski224;
 
-constexpr int lower_first = 4687;
+constexpr int lower_first = 4673;
+constexpr int prior_first = 4687;
 constexpr int upper_first = 6918;
-constexpr int cache_stop = 1000003;
 constexpr int anchor_start = 8;
 constexpr Word unbounded = std::numeric_limits<Word>::max();
 
@@ -36,6 +36,7 @@ using Prefix = std::array<const CandidatePrime*,3>;
 using Exponents = std::array<Exponent,3>;
 
 struct Run {
+    int cache_stop;
     Word prefixes = 0;
     Word anchor_cells = 0;
     Word window_splits = 0;
@@ -53,7 +54,7 @@ std::vector<CandidatePrime> candidates(const std::vector<int>& values, bool clos
     return result;
 }
 
-void verify_low_bounds(const std::vector<int>& primes) {
+void verify_low_bounds(const std::vector<int>& primes, int cache_stop) {
     if (primes.size() < 3 || primes[0] < lower_first) {
         throw std::logic_error("insufficient admissible primes");
     }
@@ -231,7 +232,7 @@ void inspect_window(const std::vector<CandidatePrime>& primes, const Prefix& f, 
     }
     const auto [begin, end] = use_inverse ? std::pair{at_least(primes, w.start), at_least(primes, w.stop)} :
                                            ordered_window(primes, threshold, v, first);
-    const Word large_start = std::max(w.start, static_cast<Word>(cache_stop));
+    const Word large_start = std::max(w.start, static_cast<Word>(run.cache_stop));
     const Word large_width = w.stop > large_start ? w.stop - large_start : 0;
     if (begin == end && large_width == 0) {
         return;
@@ -267,8 +268,8 @@ void inspect_window(const std::vector<CandidatePrime>& primes, const Prefix& f, 
     }
 }
 
-Run search_low(const std::vector<int>& values, int lo, int hi, bool use_inverse) {
-    Run run;
+Run search_low(const std::vector<int>& values, int lo, int hi, bool use_inverse, int cache_stop) {
+    Run run{.cache_stop = cache_stop};
     const auto primes = candidates(values, use_inverse);
     const auto anchors = anchor_intervals(scaled(16384, 9*quotient).hi, use_inverse, anchor_start);
     for (std::size_t i = 0; i+2 < primes.size() && primes[i].repeated.value < hi; ++i) {
@@ -326,12 +327,19 @@ int main(int argc, char** argv) {
         std::cerr << "invalid search band or route\n";
         return 2;
     }
-    const auto eligible = euler_primes(lower_first, cache_stop);
-    if (eligible != reciprocity_primes(lower_first, cache_stop)) {
+    const bool new_band = lo < prior_first;
+    const int first = new_band ? lower_first : prior_first;
+    const int cache_stop = new_band ? 1700000 : 1000003;
+    auto eligible = euler_primes(first, cache_stop);
+    if (eligible != reciprocity_primes(first, cache_stop)) {
         throw std::logic_error("eligible-prime generators disagree");
     }
-    verify_low_bounds(eligible);
-    const auto r = search_low(eligible, lo, hi, route == "inverse");
+    if (new_band) {
+        // The quotient-1822 orbit certificate excludes 4691 when 3^7 divides n.
+        std::erase(eligible, 4691);
+    }
+    verify_low_bounds(eligible, cache_stop);
+    const auto r = search_low(eligible, lo, hi, route == "inverse", cache_stop);
     std::cout << "done\t" << lo << '\t' << hi << '\t' << r.prefixes << '\t' << r.anchor_cells << '\t'
               << r.window_splits << '\t' << r.windows << '\t' << r.trial_primes << '\t' << r.wide << '\t' << r.cells << '\n';
     return 0;

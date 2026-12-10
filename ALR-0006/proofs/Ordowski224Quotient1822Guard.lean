@@ -74,38 +74,49 @@ private def seeds1822 : List Point := [
 private theorem complete_seeds1822 :
     CheckBandSeeds 1822 unit1822X unit1822Y bands1822 seeds1822 = true := by decide +kernel
 
-private def cycles1822 (seed : Point) : ℕ × List (Guard × CycleData) :=
+private def countCycle (modulus : ℤ) (period : ℕ) (seed : Point) : ℕ × List (Guard × CycleData) :=
   if seed.1 % 3 ≠ 0 then (1, [(⟨3, false, 0, true⟩, ⟨2, []⟩)])
   else if seed.1 = 13108634082 then
-    (6, [(⟨27, false, 0, true⟩, ⟨6, [0,3]⟩), (⟨46, true, 45, true⟩, ⟨12, [2]⟩)])
+    (6, [(⟨27, false, 0, true⟩, ⟨6, [0,3]⟩), (⟨modulus, true, modulus-1, true⟩, ⟨period, [2]⟩)])
   else
-    (6, [(⟨27, false, 0, true⟩, ⟨6, [2,5]⟩), (⟨46, true, 45, true⟩, ⟨12, [3]⟩)])
+    (6, [(⟨27, false, 0, true⟩, ⟨6, [2,5]⟩), (⟨modulus, true, modulus-1, true⟩, ⟨period, [3]⟩)])
 
 private theorem cycles1822_checked : seeds1822.all (fun seed =>
-    CheckObstruction 1822 unit1822X unit1822Y seed (cycles1822 seed).1 (cycles1822 seed).2) = true := by
+    CheckObstruction 1822 unit1822X unit1822Y seed (countCycle 46 12 seed).1 (countCycle 46 12 seed).2) = true := by
   decide +kernel
 
-theorem quotient1822_norm_excluded_of_count23 {x y : ℤ} (hx : 0 < x) (hy : 0 < y)
-    (hx27 : x % 27 = 0) (hy46 : y % 46 = 45) : Norm 1822 (x,y) ≠ 4-1822 := by
+private theorem cycles4561_checked : seeds1822.all (fun seed =>
+    CheckObstruction 1822 unit1822X unit1822Y seed (countCycle 9122 2280 seed).1
+      (countCycle 9122 2280 seed).2) = true := by decide +kernel
+
+private theorem quotient1822_norm_excluded_by_count_cycle {x y modulus : ℤ} {period : ℕ}
+    (hcheck : seeds1822.all (fun seed => CheckObstruction 1822 unit1822X unit1822Y seed
+      (countCycle modulus period seed).1 (countCycle modulus period seed).2) = true)
+    (hx : 0 < x) (hy : 0 < y) (hx27 : x % 27 = 0) (hyMod : y % modulus = modulus-1) :
+    Norm 1822 (x,y) ≠ 4-1822 := by
   intro hn
   have hk : (4:ℤ) < 1822 := by norm_num
   have hu : 1 < unit1822X := by decide
   have hv : 0 < unit1822Y := by decide
   obtain ⟨seed, hseed, j, _, heq⟩ := orbit_complete hk hu hv unit1822_norm (x,y) hx hy hn
   have hmem := checked_band_seed_coverage hk hu hv unit1822_norm complete_seeds1822 hseed
-  have hc := List.all_eq_true.mp cycles1822_checked seed hmem
+  have hc := List.all_eq_true.mp hcheck seed hmem
   have hx3 : x % 3 = 0 := by omega
-  have hg : ∀ pair ∈ (cycles1822 seed).2, pair.1.test (x,y) = true := by
-    unfold cycles1822
+  have hg : ∀ pair ∈ (countCycle modulus period seed).2, pair.1.test (x,y) = true := by
+    unfold countCycle
     split
     · intro pair hpair
       simp at hpair
       subst pair
       simp [Guard.test,hx3]
     · split <;> intro pair hpair <;> simp at hpair <;>
-        rcases hpair with h|h <;> subst pair <;> simp [Guard.test,hx27,hy46]
+        rcases hpair with h|h <;> subst pair <;> simp [Guard.test,hx27,hyMod]
   rw [←heq] at hg
   exact checked_obstruction hc j hg
+
+theorem quotient1822_norm_excluded_of_count23 {x y : ℤ} (hx : 0 < x) (hy : 0 < y)
+    (hx27 : x % 27 = 0) (hy46 : y % 46 = 45) : Norm 1822 (x,y) ≠ 4-1822 :=
+  quotient1822_norm_excluded_by_count_cycle cycles1822_checked hx hy hx27 hy46
 
 /-- Exact quotient 1822 is impossible if 27 divides the modulus and the count is a multiple of 23. -/
 theorem quotient1822_excluded_of_count23 {n A : ℤ} (hn : 0 < n) (hA : 0 < A)
@@ -115,6 +126,15 @@ theorem quotient1822_excluded_of_count23 {n A : ℤ} (hn : 0 < n) (hA : 0 < A)
   have hy46 : (2*A-1)%46 = 45 := by obtain ⟨c,hc⟩ := hA23; omega
   exact quotient1822_norm_excluded_of_count23 (by omega) (by omega) hx27 hy46
     (norm_ordowski_iff.mpr heq)
+
+/-- At quotient 1822 the count cannot be a multiple of 4561 when 27 divides the modulus. -/
+theorem quotient1822_excluded_of_count4561 {n A : ℤ} (hn : 0 < n) (hA : 0 < A)
+    (hn27 : 27 ∣ n) (hA4561 : 4561 ∣ A) : n^2-1 ≠ 1822*A*(A-1) := by
+  intro heq
+  have hx27 : (2*n)%27 = 0 := Int.emod_eq_zero_of_dvd (dvd_mul_of_dvd_right hn27 2)
+  have hy : (2*A-1)%9122 = 9122-1 := by obtain ⟨c,hc⟩ := hA4561; omega
+  exact quotient1822_norm_excluded_by_count_cycle cycles4561_checked
+    (by omega) (by omega) hx27 hy (norm_ordowski_iff.mpr heq)
 
 private theorem anchor_count23_period (j e c : ℕ)
     (hc : 3^(e+1)+c ≡ 0 [MOD 184]) : 184 ∣ 3^(22*j+e+1)+c := by
@@ -165,9 +185,102 @@ theorem quotient1822_anchor_classes_excluded {n m a : ℕ} (hm : 0 < m)
   exact quotient1822_excluded_of_count23 (by exact_mod_cast hn0) (by exact_mod_cast hA0)
     (by exact_mod_cast hn27) (by exact_mod_cast h23) hZ
 
+private structure PrimeCycle where
+  modulus : ℤ
+  phase : ℕ
+  period : ℕ
+  first : List ℕ
+  second : List ℕ
+
+private def primeCycles : List PrimeCycle := [
+  ⟨4409, 9, 2205, [6], [2]⟩,
+  ⟨4421, 2, 134, [], []⟩,
+  ⟨4523, 6, 348, [], []⟩,
+  ⟨4561, 6, 2280, [5], [0]⟩,
+  ⟨4591, 2, 1148, [], []⟩,
+  ⟨4649, 3, 2325, [2], [0]⟩,
+  ⟨4691, 6, 4692, [1], [4]⟩]
+
+private def factorCycle (row : PrimeCycle) (seed : Point) : ℕ × List (Guard × CycleData) :=
+  if seed.1 % 3 ≠ 0 then (1, [(⟨3, false, 0, true⟩, ⟨2, []⟩)])
+  else if seed.1 = 13108634082 then
+    (row.phase, [(⟨2187, false, 0, true⟩, ⟨486, [93 % row.phase, 336 % row.phase]⟩),
+      (⟨row.modulus, false, 0, true⟩, ⟨row.period, row.first⟩)])
+  else
+    (row.phase, [(⟨2187, false, 0, true⟩, ⟨486, [149 % row.phase, 392 % row.phase]⟩),
+      (⟨row.modulus, false, 0, true⟩, ⟨row.period, row.second⟩)])
+
+private theorem factorCycles_checked : primeCycles.all (fun row => seeds1822.all (fun seed =>
+    CheckObstruction 1822 unit1822X unit1822Y seed (factorCycle row seed).1
+      (factorCycle row seed).2)) = true := by
+  decide +kernel
+
+private theorem quotient1822_norm_excluded_of_factor {x y ell : ℤ}
+    (hx : 0 < x) (hy : 0 < y) (hx2187 : x % 2187 = 0) (hxell : x % ell = 0)
+    (hell : ell ∈ primeCycles.map PrimeCycle.modulus) : Norm 1822 (x,y) ≠ 4-1822 := by
+  intro hn
+  obtain ⟨row, hrow, rfl⟩ := List.mem_map.mp hell
+  have hk : (4:ℤ) < 1822 := by norm_num
+  have hu : 1 < unit1822X := by decide
+  have hv : 0 < unit1822Y := by decide
+  obtain ⟨seed, hseed, j, _, heq⟩ := orbit_complete hk hu hv unit1822_norm (x,y) hx hy hn
+  have hmem := checked_band_seed_coverage hk hu hv unit1822_norm complete_seeds1822 hseed
+  have hc := List.all_eq_true.mp (List.all_eq_true.mp factorCycles_checked row hrow) seed hmem
+  have hx3 : x % 3 = 0 := by omega
+  have hg : ∀ pair ∈ (factorCycle row seed).2, pair.1.test (x,y) = true := by
+    unfold factorCycle
+    split
+    · intro pair hpair
+      simp at hpair
+      subst pair
+      simp [Guard.test,hx3]
+    · split <;> intro pair hpair <;> simp at hpair <;>
+        rcases hpair with h|h <;> subst pair <;> simp [Guard.test,hx2187,hxell]
+  rw [←heq] at hg
+  exact checked_obstruction hc j hg
+
+/-- A factor incompatible with the exact quotient-1822 orbit over `3^7`. -/
+theorem quotient1822_excluded_of_prime_factor {n A ell : ℤ} (hn : 0 < n) (hA : 0 < A)
+    (hn3 : 2187 ∣ n) (hnell : ell ∣ n) (hell : ell ∈ ([4409,4421,4523,4561,4591,4649,4691] : List ℤ)) :
+    n^2-1 ≠ 1822*A*(A-1) := by
+  intro heq
+  exact quotient1822_norm_excluded_of_factor (by omega : 0 < 2*n) (by omega : 0 < 2*A-1)
+    (Int.emod_eq_zero_of_dvd (dvd_mul_of_dvd_right hn3 2))
+    (Int.emod_eq_zero_of_dvd (dvd_mul_of_dvd_right hnell 2)) (by simpa [primeCycles] using hell)
+    (norm_ordowski_iff.mpr heq)
+
+/-- Applies when 4657 has exact exponent two, with arbitrary other prime factors. -/
+theorem quotient1822_excluded_of_4657_squared {n m : ℕ} (hm : 0 < m)
+    (hn : n = 4657^2*m) (hcop : (4657^2 : ℕ).Coprime m) (h27 : 27 ∣ n) :
+    n^2-1 ≠ 1822*residueCount n*(residueCount n-1) := by
+  intro heq
+  have hn0 : 0 < n := by rw [hn]; positivity
+  have hA0 := residueCount_pos n
+  have hcount := residueCount_odd_prime_power (p := 4657) (by decide +kernel) (by decide) 2
+  have hcalc : (4657:ℕ)^(2+1) + (if Even (2:ℕ) then 4657+2 else 2*4657+1) =
+      9316 * (2377*4561) := by
+    simp only [show Even (2:ℕ) by decide, ite_true]
+    norm_num
+  rw [show 2*((4657:ℕ)+1) = 9316 by norm_num, hcalc] at hcount
+  have hcount_eq := Nat.eq_of_mul_eq_mul_left (by decide : 0 < 9316) hcount
+  have hbase : 4561 ∣ residueCount (4657^2) := by
+    rw [hcount_eq]
+    exact dvd_mul_left _ _
+  have hdiv : 4561 ∣ residueCount n := by
+    have : NeZero m := ⟨hm.ne'⟩
+    rw [hn,residueCount_mul hcop]
+    exact hbase.trans (dvd_mul_right _ _)
+  have hZ := congrArg (fun x : ℕ => (x:ℤ)) heq
+  push_cast [Nat.cast_sub (pow_pos hn0 2),Nat.cast_sub hA0] at hZ
+  exact quotient1822_excluded_of_count4561 (by exact_mod_cast hn0) (by exact_mod_cast hA0)
+    (by exact_mod_cast h27) (by exact_mod_cast hdiv) hZ
+
 #print axioms quotient1822_norm_excluded_of_count23
 #print axioms quotient1822_excluded_of_count23
+#print axioms quotient1822_excluded_of_count4561
 #print axioms prime_power_count23_of_exponent
 #print axioms quotient1822_anchor_classes_excluded
+#print axioms quotient1822_excluded_of_prime_factor
+#print axioms quotient1822_excluded_of_4657_squared
 
 end Ordowski224
