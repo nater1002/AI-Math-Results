@@ -1,8 +1,10 @@
-# ALR-0006 | Exact Pell-orbit exclusions for four Ordowski quotients
+# ALR-0006 | Exact quotient exclusions and last-prime bounds in Ordowski's conjecture
 
-Version 1.1.0 · **L2 at 9,200 and L3 at 9,371**. [简体中文](README.zh-CN.md)
+Version 1.2.0 · **L2 at 5,150 and L3 at 9,371**. [简体中文](README.zh-CN.md)
 
-Let $A(n)$ count square residues modulo $n$, including zero. If $n$ has exactly five distinct prime factors, its least prime is 3, and its second prime is at least $9{,}200$, then $A(n)(A(n)-1)$ does not divide $n^2-1$. All exponents may be arbitrary positive integers. Lean checks the cutoff at $9{,}371$. The extension across $9200\le p<9371$ uses two exact implementations to exclude 6,113 prime tuples and all exponent families after reducing to quotient 1822. Its finite search is outside Lean. [L2 extension](PROOF-9200.md) · [Previous release](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0006-v1.0.0)
+Let $A(n)$ count square residues modulo $n$, including zero. If $n$ has exactly five distinct prime factors, its least prime is 3, and its second prime is at least $5{,}150$, then $A(n)(A(n)-1)$ does not divide $n^2-1$. All exponents may be arbitrary positive integers. The earlier cutoff was $9{,}200$. Two exact searches with an unrounded rational verifier cover the new range. The last-prime windows cover both exponent types and permit arbitrarily large primes at the start of the reduction. [New proof](PROOF-INVERSE.md) · [Ordered windows](PROOF-WINDOWS.md) · [Previous release](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0006-v1.1.0)
+
+Lean proves that a counterexample in this five-prime family with second prime at least 4,687 must have quotient 1822 and exponent at least eight at 3. It also checks the monotonicity of the prime-power ratios and the last-prime inequalities. The finite check for the stronger cutoff runs outside Lean. The cutoff at 9,371 retains a complete kernel proof. [Lean proof](proofs/Ordowski224AnchorQuotients.lean) · [Reproduction](VERIFICATION.md)
 
 The Lean proof excludes the equation $n^2-1=KA(A-1)$ for positive integers $n,A$ under these conditions.
 

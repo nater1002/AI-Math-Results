@@ -202,6 +202,18 @@ theorem quotient1813_excluded_of_nine_dvd {n : ℕ} (hn : 0 < n) (h9 : 9 ∣ n) 
   exact quotient1813_norm_excluded hx hy
     (Int.emod_eq_zero_of_dvd (dvd_mul_of_dvd_right h9Z 2)) hNorm
 
+private theorem three_cofactor {p q r s b c d e : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hs : s.Prime)
+    (hp3 : 3 < p) (hpq : p < q) (hqr : q < r) (hrs : r < s) :
+    0 < p^b*q^c*r^d*s^e ∧ (3:ℕ).Coprime (p^b*q^c*r^d*s^e) := by
+  have hc1 := Nat.coprime_primes Nat.prime_three hp |>.mpr (by omega)
+  have hc2 := Nat.coprime_primes Nat.prime_three hq |>.mpr (by omega)
+  have hc3 := Nat.coprime_primes Nat.prime_three hr |>.mpr (by omega)
+  have hc4 := Nat.coprime_primes Nat.prime_three hs |>.mpr (by omega)
+  exact ⟨mul_pos (mul_pos (mul_pos (pow_pos hp.pos _) (pow_pos hq.pos _))
+    (pow_pos hr.pos _)) (pow_pos hs.pos _),
+    (((hc1.pow_right b).mul_right (hc2.pow_right c)).mul_right (hc3.pow_right d)).mul_right (hc4.pow_right e)⟩
+
 /-- Complete exclusion in the five-prime branch with least prime 3 and
 second prime at least 9,371. -/
 theorem five_with_three_exclusion_9371 {n a p q r s b c d e : ℕ}
@@ -214,14 +226,8 @@ theorem five_with_three_exclusion_9371 {n a p q r s b c d e : ℕ}
   rw [mul_comm,←mul_assoc] at hquot
   let m := p^b*q^c*r^d*s^e
   have hn : n = 3^a*m := by simpa [m,mul_assoc] using hform
-  have hm : 0 < m :=
-    mul_pos (mul_pos (mul_pos (pow_pos hp.pos _) (pow_pos hq.pos _)) (pow_pos hr.pos _)) (pow_pos hs.pos _)
-  have hp3 := Nat.coprime_primes Nat.prime_three hp |>.mpr (by omega)
-  have hq3 := Nat.coprime_primes Nat.prime_three hq |>.mpr (by omega)
-  have hr3 := Nat.coprime_primes Nat.prime_three hr |>.mpr (by omega)
-  have hs3 := Nat.coprime_primes Nat.prime_three hs |>.mpr (by omega)
-  have hcop : (3:ℕ).Coprime m :=
-    (((hp3.pow_right b).mul_right (hq3.pow_right c)).mul_right (hr3.pow_right d)).mul_right (hs3.pow_right e)
+  have hmc : 0 < m ∧ (3:ℕ).Coprime m := three_cofactor hp hq hr hs (by omega) hpq hqr hrs
+  obtain ⟨hm,hcop⟩ := hmc
   rcases five_with_three_reduction_9371 hform hp hq hr hs hP hpq hqr hrs ha hb hc hd he hquot with
     ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
   · exact quotient1543_anchor_excluded hn hm (hcop.pow_left _) hquot
@@ -230,6 +236,29 @@ theorem five_with_three_exclusion_9371 {n a p q r s b c d e : ℕ}
     have h9 : 9 ∣ n := by rw [hn]; exact (by decide : 9 ∣ 3^6).trans (dvd_mul_right _ _)
     exact quotient1813_excluded_of_nine_dvd hn0 h9 hquot
 
+/-- The exact quotient and anchor exponent of any five-prime candidate
+whose least prime is 3 and whose second prime is at least 4687. -/
+theorem five_with_three_quotient1822 {n a p q r s b c d e k : ℕ}
+    (hform : n = 3^a*p^b*q^c*r^d*s^e)
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hs : s.Prime)
+    (hP : 4687 ≤ p) (hpq : p < q) (hqr : q < r) (hrs : r < s)
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (he : 0 < e)
+    (hquot : n^2-1 = k*residueCount n*(residueCount n-1)) :
+    8 ≤ a ∧ k = 1822 := by
+  let m := p^b*q^c*r^d*s^e
+  have hn : n = 3^a*m := by simpa [m,mul_assoc] using hform
+  have hmc : 0 < m ∧ (3:ℕ).Coprime m := three_cofactor hp hq hr hs (by omega) hpq hqr hrs
+  obtain ⟨hm,hcop⟩ := hmc
+  rcases five_with_three_reduction_4687 hform hp hq hr hs hP hpq hqr hrs ha hb hc hd he hquot with
+    ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | h
+  · exact (quotient1543_anchor_excluded hn hm (hcop.pow_left _) hquot).elim
+  · exact (quotient1750_anchor_excluded hn hm (hcop.pow_left _) hquot).elim
+  · exact (quotient1786_three_anchor_excluded hn hm (hcop.pow_left _) hquot).elim
+  · have hn0 : 0 < n := by rw [hn]; positivity
+    have h9 : 9 ∣ n := by rw [hn]; exact (by decide : 9 ∣ 3^6).trans (dvd_mul_right _ _)
+    exact (quotient1813_excluded_of_nine_dvd hn0 h9 hquot).elim
+  · exact h
+
 #print axioms quotient1543_norm_excluded
 #print axioms quotient1750_norm_excluded
 #print axioms quotient1813_norm_excluded
@@ -237,5 +266,6 @@ theorem five_with_three_exclusion_9371 {n a p q r s b c d e : ℕ}
 #print axioms quotient1750_anchor_excluded
 #print axioms quotient1813_excluded_of_nine_dvd
 #print axioms five_with_three_exclusion_9371
+#print axioms five_with_three_quotient1822
 
 end Ordowski224

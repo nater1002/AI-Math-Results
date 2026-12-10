@@ -1,8 +1,8 @@
 # Verification and reproduction
 
-`proofs/Ordowski224Quotient1786.lean` proves the exact exclusion at 1786, and `proofs/Ordowski224AnchorQuotients.lean` proves the additional quotient exclusions and the cutoff at 9,371. `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound` for the main theorems. Lean independently checks the coverage of every seed and every orbit index. It uses the original finite-set square count for all conclusions about $A(n)$.
+`proofs/Ordowski224Quotient1786.lean` proves the exact exclusion at 1786. `proofs/Ordowski224AnchorQuotients.lean` proves the additional quotient exclusions, the cutoff at 9,371, and the quotient-1822 reduction at 4,687. `proofs/Ordowski224LastPrimeWindow.lean` checks the inversion inequalities for the last prime. `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound` for the main theorems. Lean checks the earlier Pell proofs including every seed and orbit index. It uses the original finite-set square count for the conclusions about $A(n)$.
 
-Use Lean 4.36.0, Mathlib revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, Python 3.12 and SymPy 1.14.0. Set `MATHLIB_CHECKOUT` to an existing checkout with the imported modules built. Run from the result directory. In the private lab use the repository root, whose `proofs/` and `experiments/` have the same paths.
+Use Lean 4.36.0, Mathlib revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, Python 3.12, SymPy 1.14.0, GCC 14.2 and GMP 6.3.0. Set `MATHLIB_CHECKOUT` to an existing checkout with the imported modules built. Run from the result directory. In the private lab use the repository root and the two TSV files in `checkpoints/ordowski224-quotient1822/`.
 
 ~~~bash
 set -euo pipefail
@@ -15,7 +15,8 @@ trap 'rm -rf -- "$tmp"' EXIT
     for module in Ordowski224Pell Ordowski224PellCertificate Ordowski224Corner \
       Ordowski224PrimePower Ordowski224PellBands Ordowski224PellApplication \
       Ordowski224PellModular Ordowski224PowerRatio Ordowski224 Ordowski224PairedDensity \
-      Ordowski224FiveWithThree Ordowski224Quotient1786 Ordowski224AnchorQuotients; do
+      Ordowski224FiveWithThree Ordowski224Quotient1786 Ordowski224AnchorQuotients \
+      Ordowski224LastPrimeWindow; do
       lean --root="$1/proofs" -DwarningAsError=true -o "$2/$module.olean" "$1/proofs/$module.lean"
     done' bash "$repo" "$tmp")
 python3 experiments/ordowski224_quotient1786_orbits.py
@@ -26,4 +27,27 @@ Across the four quotients the replay checks 112 contiguous bands and 9,500 coeff
 
 The second Python script verifies the L2 extension. It checks the quotient and prime bounds, then compares an exponent split using rational product bounds with a direct exponent search using integer cross-products and valuation slices. Both find 43 admissible primes and 6,113 possible tuples after the asymptotic bound, with zero survivors after checking all exponent families. This extension has no Lean certificate yet.
 
-[L3 proof](PROOF.md) · [L2 extension](PROOF-9200.md) · [Sources](SOURCES.md)
+The following replay covers the new bands. It uses both compiled routes and checks all rounded survivors using exact Python fractions and integer arithmetic. The completed ranges are stored in `windows.tsv` and `inversion.tsv`. The larger shards take several minutes. Regenerated candidate streams are temporary.
+
+~~~bash
+set -euo pipefail
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+g++ -std=c++20 -O3 -Wall -Wextra -Werror experiments/ordowski224_quotient1822_windows.cpp \
+  -lgmpxx -lgmp -o "$tmp/windows"
+g++ -std=c++20 -O3 -Wall -Wextra -Werror experiments/ordowski224_quotient1822_inverse.cpp \
+  -lgmpxx -lgmp -o "$tmp/invert"
+while IFS=$'\t' read -r start stop rest; do
+  "$tmp/windows" "$start" "$stop" prefix
+  "$tmp/windows" "$start" "$stop" tuple
+done < <(tail -n +2 windows.tsv)
+while IFS=$'\t' read -r start stop rest; do
+  "$tmp/invert" "$start" "$stop" inverse > "$tmp/inverse-$start.tsv"
+  "$tmp/invert" "$start" "$stop" ordered > "$tmp/ordered-$start.tsv"
+done < <(tail -n +2 inversion.tsv)
+first=$(awk 'NR == 2 { print $1 }' inversion.tsv)
+python3 experiments/ordowski224_quotient1822_residual.py --span "$first" 6918 \
+  "$tmp"/inverse-*.tsv "$tmp"/ordered-*.tsv
+~~~
+
+[L3 proof](PROOF.md) · [9,200 extension](PROOF-9200.md) · [Ordered windows](PROOF-WINDOWS.md) · [Last-prime inversion](PROOF-INVERSE.md) · [Sources](SOURCES.md)

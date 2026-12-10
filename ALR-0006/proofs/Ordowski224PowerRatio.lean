@@ -91,10 +91,39 @@ theorem powerRatio_eq_two {p : ℕ} (hp : p.Prime) (ho : Odd p) (hp3 : 3 ≤ p) 
   rw [hd]
   rfl
 
+/-- The exact ratio grows with the exponent, including across parity changes. -/
+theorem powerRatio_monotone {p j e : ℕ} (hp : p.Prime) (ho : Odd p) (hp3 : 3 ≤ p)
+    (he : j ≤ e) : PowerRatio p j ≤ PowerRatio p e := by
+  rcases eq_or_lt_of_le he with rfl | hje
+  · exact le_rfl
+  have hpq : (3:ℚ) ≤ p := by exact_mod_cast hp3
+  have hp0 : (0:ℚ) ≤ p := by linarith
+  have hCj := correction_bounds (e := j) hp3
+  have hCe := correction_bounds (e := e) hp3
+  have hCj0 : (0:ℚ) ≤ Correction p j := by linarith [hCj.1]
+  have hdelta : (Correction p e:ℚ) ≤ p*(Correction p j:ℚ) :=
+    hCe.2.trans ((show (2:ℚ)*p+1 ≤ p*((p:ℚ)+2) by nlinarith only [hpq,sq_nonneg ((p:ℚ)-1)]).trans
+      (mul_le_mul_of_nonneg_left hCj.1 hp0))
+  have hpow : ((p:ℚ)^j)*p ≤ (p:ℚ)^e := by
+    rw [← pow_succ]
+    exact pow_le_pow_right₀ (by linarith) (by omega)
+  have hcross : (p:ℚ)^j*(Correction p e:ℚ) ≤ (p:ℚ)^e*(Correction p j:ℚ) :=
+    (mul_le_mul_of_nonneg_left hdelta (by positivity)).trans (by
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right hpow hCj0)
+  have hfe := congrArg (fun x : ℚ => (p:ℚ)^j*x) (cast_count_formula (e := e) hp ho)
+  have hfj := congrArg (fun x : ℚ => (p:ℚ)^e*x) (cast_count_formula (e := j) hp ho)
+  unfold PowerRatio
+  apply (div_le_div_iff₀ (by have := count_pos_rat p j; positivity)
+    (by have := count_pos_rat p e; positivity)).mpr
+  apply le_of_mul_le_mul_right ?_ (show (0:ℚ) < (p:ℚ)+1 by linarith)
+  nlinarith only [hfe,hfj,hcross]
+
 #print axioms powerRatio_bounds
 #print axioms powerRatio_two_count
 #print axioms powerRatio_tail_from
 #print axioms powerRatio_tail
 #print axioms powerRatio_eq_two
+#print axioms powerRatio_monotone
 
 end Ordowski224
