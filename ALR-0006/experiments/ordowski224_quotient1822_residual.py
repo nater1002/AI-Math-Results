@@ -144,7 +144,7 @@ def unknown_last(primes, initial, first_power):
             pending.extend((cover, depth+1) for cover in split(tags, intervals))
 
 
-def verify(paths, span):
+def verify(paths, span, fixed_pair=False):
     points, windows = set(), set()
     covered = {'inverse': [], 'ordered': []}
     for path in paths:
@@ -167,8 +167,14 @@ def verify(paths, span):
                 complete = True
                 continue
             a, p, b, q, c, r, d, first, lower, upper = map(int, fields)
-            if not (3 < p < q < r and 8 <= a <= ANCHOR_TAIL and first in (0, 1)
-                    and all(tag in (2, 3, 4, -5) for tag in (b, c, d))):
+            repeats = (2, 3, 4, -5)
+            if fixed_pair:
+                valid_prefix = (p, q) == (4657, 4673) and a not in (13, 14) and c in repeats and (
+                    (b == 1 and d in repeats and first == 0) or
+                    (b in (3, 4, -5) and d in (1, *repeats)))
+            else:
+                valid_prefix = all(tag in repeats for tag in (b, c, d))
+            if not (valid_prefix and 3 < p < q < r and 8 <= a <= ANCHOR_TAIL and first in (0, 1)):
                 raise ValueError(f'Invalid candidate in {path}: {line}')
             first_primes.add(p)
             primes, exponents = (3, p, q, r), (-a if a == ANCHOR_TAIL else a, b, c, d)
@@ -202,5 +208,6 @@ if __name__ == '__main__':
     parser.add_argument('receipts', nargs='+', type=Path)
     parser.add_argument('--span', nargs=2, type=int, metavar=('START', 'STOP'),
                         help='require both search routes to cover the entire half-open range')
+    parser.add_argument('--fixed-pair', action='store_true', help='check the exceptional (4657,4673) prefix')
     args = parser.parse_args()
-    verify(args.receipts, args.span)
+    verify(args.receipts, args.span, args.fixed_pair)

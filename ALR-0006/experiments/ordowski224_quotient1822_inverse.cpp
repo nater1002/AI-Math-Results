@@ -12,6 +12,7 @@ namespace {
 
 using namespace ordowski224;
 
+constexpr int lowest_first = 4657;
 constexpr int lower_first = 4673;
 constexpr int prior_first = 4687;
 constexpr int upper_first = 6918;
@@ -55,7 +56,7 @@ std::vector<CandidatePrime> candidates(const std::vector<int>& values, bool clos
 }
 
 void verify_low_bounds(const std::vector<int>& primes, int cache_stop) {
-    if (primes.size() < 3 || primes[0] < lower_first) {
+    if (primes.size() < 3 || primes[0] < lowest_first) {
         throw std::logic_error("insufficient admissible primes");
     }
     const auto p2 = power(primes[0], 2);
@@ -129,6 +130,9 @@ CandidatePrime large_factor(Word prime) {
 }
 
 Interval factor_bounds(const CandidatePrime& prime, Exponent exponent) {
+    if (exponent.minimum == 1) {
+        return prime.first;
+    }
     auto bounds = prime.repeated.exact[exponent.minimum-2];
     if (exponent.tail) {
         bounds.hi = prime.repeated.cap;
@@ -313,23 +317,90 @@ Run search_low(const std::vector<int>& values, int lo, int hi, bool use_inverse,
     return run;
 }
 
+Run search_pair(const std::vector<int>& values, bool use_inverse, int cache_stop) {
+    constexpr int p = 4657, q = 4673;
+    if (values.size() < 3 || values[0] != p || values[1] != q) {
+        throw std::logic_error("missing exceptional prime prefix");
+    }
+    const mpz_class count_floor = 2 * mpz_class(static_cast<unsigned long>(scale));
+    const mpz_class common = valuation_count(3, anchor_start) * valuation_count(q, 2);
+    if (common * valuation_count(p, 1) * valuation_count(q, 2) <= count_floor ||
+        common * valuation_count(p, 3) * valuation_count(q, 1) <= count_floor) {
+        throw std::logic_error("insufficient count floor for the fixed pair");
+    }
+    Run run{.cache_stop = cache_stop};
+    const auto primes = candidates(values, use_inverse);
+    const auto anchors = anchor_intervals(scaled(16384, 9*quotient).hi, use_inverse, anchor_start);
+    constexpr Exponent q_power{2, true};
+    for (const auto p_power : {Exponent{1, false}, Exponent{3, true}}) {
+        const bool first_p = p_power.minimum == 1;
+        for (std::size_t i = 0; i < anchors.size(); ++i) {
+            const auto a = static_cast<int>(i) + anchor_start;
+            if (a == 13 || a == 14) {
+                continue;
+            }
+            const auto v = multiply(multiply(anchors[i], factor_bounds(primes[0], p_power)),
+                                    factor_bounds(primes[1], q_power));
+            Word stop;
+            if (v.lo > scale) {
+                stop = ceil_div(4*v.lo, v.lo-scale);
+            } else if (v.hi < scale) {
+                stop = 1 + ceil_div(5*v.hi+scale, scale-v.hi);
+            } else {
+                throw std::logic_error("prefix density interval contains one");
+            }
+            if (stop > static_cast<Word>(cache_stop)) {
+                throw std::logic_error("fixed-pair prime window leaves the cache");
+            }
+            const auto end = at_least(primes, stop);
+            for (auto r = primes.begin()+2; r < end; ++r) {
+                ++run.prefixes;
+                const Prefix f{&primes[0], &primes[1], &*r};
+                for (const auto r_power : {Exponent{1, false}, Exponent{2, true}}) {
+                    if (first_p && r_power.minimum == 1) {
+                        continue;
+                    }
+                    const Exponents exps{p_power, q_power, r_power};
+                    const auto density = prefix_bounds(f, anchors[i], exps);
+                    if (density.lo < scale/2) {
+                        throw std::logic_error("insufficient density for repeated-last inversion");
+                    }
+                    ++run.anchor_cells;
+                    if (!first_p && density.hi > scale) {
+                        inspect_window(primes, f, a, anchors[i], exps, true, use_inverse, run);
+                    }
+                    if (density.lo < scale) {
+                        inspect_window(primes, f, a, anchors[i], exps, false, use_inverse, run);
+                    }
+                }
+            }
+        }
+    }
+    return run;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 4) {
-        std::cerr << "usage: inverse START STOP inverse|ordered\n";
+    if (argc < 4 || argc > 5 || (argc == 5 && std::string(argv[4]) != "fixed-pair")) {
+        std::cerr << "usage: inverse START STOP inverse|ordered [fixed-pair]\n";
         return 2;
     }
     const int lo = std::stoi(argv[1]);
     const int hi = std::stoi(argv[2]);
     const std::string route = argv[3];
-    if (lo < lower_first || hi > upper_first || hi <= lo || (route != "inverse" && route != "ordered")) {
+    const bool fixed_pair = argc == 5;
+    const bool lowest_band = lo == lowest_first && hi == lower_first;
+    if ((!lowest_band && lo < lower_first) || hi > upper_first || hi <= lo ||
+        (fixed_pair && !lowest_band) ||
+        (route != "inverse" && route != "ordered")) {
         std::cerr << "invalid search band or route\n";
         return 2;
     }
     const bool new_band = lo < prior_first;
-    const int first = new_band ? lower_first : prior_first;
-    const int cache_stop = new_band ? 1700000 : 1000003;
+    const int first = lowest_band ? lowest_first : (new_band ? lower_first : prior_first);
+    const int cache_stop = fixed_pair ? 2000000 :
+        (lowest_band ? 4300000 : (new_band ? 1700000 : 1000003));
     auto eligible = euler_primes(first, cache_stop);
     if (eligible != reciprocity_primes(first, cache_stop)) {
         throw std::logic_error("eligible-prime generators disagree");
@@ -338,8 +409,15 @@ int main(int argc, char** argv) {
         // The quotient-1822 orbit certificate excludes 4691 when 3^7 divides n.
         std::erase(eligible, 4691);
     }
-    verify_low_bounds(eligible, cache_stop);
-    const auto r = search_low(eligible, lo, hi, route == "inverse", cache_stop);
+    if (lowest_band && !fixed_pair) {
+        // The exceptional (4657,4673) prefix has a separate two-prime search.
+        std::erase(eligible, 4673);
+    }
+    if (!fixed_pair) {
+        verify_low_bounds(eligible, cache_stop);
+    }
+    const auto r = fixed_pair ? search_pair(eligible, route == "inverse", cache_stop) :
+        search_low(eligible, lo, hi, route == "inverse", cache_stop);
     std::cout << "done\t" << lo << '\t' << hi << '\t' << r.prefixes << '\t' << r.anchor_cells << '\t'
               << r.window_splits << '\t' << r.windows << '\t' << r.trial_primes << '\t' << r.wide << '\t' << r.cells << '\n';
     return 0;

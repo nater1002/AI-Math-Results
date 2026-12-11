@@ -136,15 +136,14 @@ theorem quotient1822_excluded_of_count4561 {n A : ℤ} (hn : 0 < n) (hA : 0 < A)
   exact quotient1822_norm_excluded_by_count_cycle cycles4561_checked
     (by omega) (by omega) hx27 hy (norm_ordowski_iff.mpr heq)
 
-private theorem anchor_count23_period (j e c : ℕ)
-    (hc : 3^(e+1)+c ≡ 0 [MOD 184]) : 184 ∣ 3^(22*j+e+1)+c := by
+private theorem anchor_count_period {d t : ℕ} (j e c : ℕ) (ht : 3^t ≡ 1 [MOD d])
+    (hc : 3^(e+1)+c ≡ 0 [MOD d]) : d ∣ 3^(t*j+e+1)+c := by
   apply Nat.modEq_zero_iff_dvd.mp
-  have h22 : 3^22 ≡ 1 [MOD 184] := by decide +kernel
   calc
-    3^(22*j+e+1)+c = (3^22)^j*3^(e+1)+c := by
-      rw [show 22*j+e+1 = 22*j+(e+1) by omega,pow_add,pow_mul]
-    _ ≡ 1^j*3^(e+1)+c [MOD 184] := ((h22.pow j).mul (Nat.ModEq.refl _)).add (Nat.ModEq.refl _)
-    _ ≡ 0 [MOD 184] := by simpa using hc
+    3^(t*j+e+1)+c = (3^t)^j*3^(e+1)+c := by
+      rw [show t*j+e+1 = t*j+(e+1) by omega,pow_add,pow_mul]
+    _ ≡ 1^j*3^(e+1)+c [MOD d] := ((ht.pow j).mul (Nat.ModEq.refl _)).add (Nat.ModEq.refl _)
+    _ ≡ 0 [MOD d] := by simpa using hc
 
 theorem prime_power_count23_of_exponent {a : ℕ} (ha : a % 22 = 5 ∨ a % 22 = 8) :
     23 ∣ residueCount (3^a) := by
@@ -156,11 +155,11 @@ theorem prime_power_count23_of_exponent {a : ℕ} (ha : a % 22 = 5 ∨ a % 22 = 
     · have he : a = 22*(a/22)+5 := by omega
       have hone : ¬ Even a := by rintro ⟨j,hj⟩; omega
       rw [show (if Even a then 5 else 7) = 7 by simp [hone], he]
-      exact anchor_count23_period (a/22) 5 7 (by decide +kernel)
+      exact anchor_count_period (a/22) 5 7 (by decide +kernel) (by decide +kernel)
     · have he : a = 22*(a/22)+8 := by omega
       have heven : Even a := ⟨11*(a/22)+4, by omega⟩
       rw [show (if Even a then 5 else 7) = 5 by simp [heven], he]
-      exact anchor_count23_period (a/22) 8 5 (by decide +kernel)
+      exact anchor_count_period (a/22) 8 5 (by decide +kernel) (by decide +kernel)
   exact Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < (8:ℕ)) hh
 
 /-- Applies to all factorizations of the cofactor, with no bound on the exponent of 3. -/
@@ -275,6 +274,83 @@ theorem quotient1822_excluded_of_4657_squared {n m : ℕ} (hm : 0 < m)
   exact quotient1822_excluded_of_count4561 (by exact_mod_cast hn0) (by exact_mod_cast hA0)
     (by exact_mod_cast h27) (by exact_mod_cast hdiv) hZ
 
+private def smallCountGuard (ell : ℤ) (period : ℕ) (seed : Point) : Guard × CycleData :=
+  if seed.1 % 3 ≠ 0 then (⟨3, false, 0, true⟩, ⟨2, []⟩)
+  else (⟨2*ell, true, 2*ell-1, true⟩, ⟨period, []⟩)
+
+private theorem smallCountCycles_checked (ell : ℤ) (h : ell = 43 ∨ ell = 47) :
+    seeds1822.all (fun seed =>
+      let row := smallCountGuard ell (if ell = 43 then 14 else 23) seed
+      CheckCycle 1822 unit1822X unit1822Y seed 1 row.1 row.2) = true := by
+  rcases h with rfl | rfl <;> decide +kernel
+
+/-- With a factor 3 in the modulus, neither 43 nor 47 can divide the count at quotient 1822. -/
+theorem quotient1822_excluded_of_small_count_factor {n A ell : ℤ} (hn : 0 < n) (hA : 0 < A)
+    (hn3 : 3 ∣ n) (hAell : ell ∣ A) (hell : ell = 43 ∨ ell = 47) :
+    n^2-1 ≠ 1822*A*(A-1) := by
+  intro heq
+  let point : Point := (2*n, 2*A-1)
+  have hnorm : Norm 1822 point = 4-1822 := norm_ordowski_iff.mpr heq
+  have hx : 0 < point.1 := by dsimp [point]; omega
+  have hy : 0 < point.2 := by dsimp [point]; omega
+  obtain ⟨seed, hseed, j, _, heq'⟩ := orbit_complete (by decide : (4:ℤ) < 1822)
+    (by decide) (by decide) unit1822_norm point hx hy hnorm
+  have hmem := checked_band_seed_coverage (by decide : (4:ℤ) < 1822) (by decide) (by decide)
+    unit1822_norm complete_seeds1822 hseed
+  have hc := List.all_eq_true.mp (smallCountCycles_checked ell hell) seed hmem
+  let row := smallCountGuard ell (if ell = 43 then 14 else 23) seed
+  have hg : row.1.test point = true := by
+    dsimp [row]
+    unfold smallCountGuard
+    split
+    · have hx3 : (2*n)%3 = 0 := Int.emod_eq_zero_of_dvd (dvd_mul_of_dvd_right hn3 2)
+      simp [Guard.test, point, hx3]
+    · have hyell : (2*A-1)%(2*ell) = 2*ell-1 := by
+        rcases hell with rfl | rfl <;> obtain ⟨t, ht⟩ := hAell <;> omega
+      simp [Guard.test, point, hyell]
+  rw [←heq'] at hg
+  have hbad := checked_cycle_allowed hc j hg
+  unfold smallCountGuard at hbad
+  split at hbad <;> simp at hbad
+
+/-- Exclude two infinite classes of exact exponents at 3 from quotient 1822. -/
+theorem quotient1822_excluded_of_anchor_classes43_or47 {a n m : ℕ} (hm : 0 < m)
+    (hn : n = 3^a*m) (hcop : (3^a).Coprime m) (ha : a % 42 = 13 ∨ a % 46 = 14) :
+    n^2-1 ≠ 1822*residueCount n*(residueCount n-1) := by
+  intro heq
+  have hn0 : 0 < n := by rw [hn]; positivity
+  have hA0 := residueCount_pos n
+  have h3 : 3 ∣ n := by
+    rw [hn]
+    exact ((pow_dvd_pow 3 (show 1 ≤ a by omega))).trans (dvd_mul_right _ _)
+  obtain ⟨ell, hell, hbase⟩ : ∃ ell : ℕ, (ell = 43 ∨ ell = 47) ∧ ell ∣ residueCount (3^a) := by
+    have hcount := residueCount_odd_prime_power (p := 3) (by decide) (by decide) a
+    change 8*residueCount (3^a) = 3^(a+1)+(if Even a then 5 else 7) at hcount
+    rcases ha with hodd | heven
+    · refine ⟨43, Or.inl rfl, ?_⟩
+      have h8 : 344 ∣ 8*residueCount (3^a) := by
+        have ha' : a = 42*(a/42)+13 := by omega
+        have hnE : ¬ Even a := by rintro ⟨j,hj⟩; omega
+        rw [hcount,show (if Even a then 5 else 7) = 7 by simp [hnE],ha']
+        exact anchor_count_period (a/42) 13 7 (by decide +kernel) (by decide +kernel)
+      exact Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < (8:ℕ)) h8
+    · refine ⟨47, Or.inr rfl, ?_⟩
+      have h8 : 376 ∣ 8*residueCount (3^a) := by
+        have ha' : a = 46*(a/46)+14 := by omega
+        have hE : Even a := ⟨23*(a/46)+7, by omega⟩
+        rw [hcount,show (if Even a then 5 else 7) = 5 by simp [hE],ha']
+        exact anchor_count_period (a/46) 14 5 (by decide +kernel) (by decide +kernel)
+      exact Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < (8:ℕ)) h8
+  have hdiv : ell ∣ residueCount n := by
+    have : NeZero m := ⟨hm.ne'⟩
+    have : NeZero (3^a : ℕ) := ⟨by positivity⟩
+    rw [hn,residueCount_mul hcop]
+    exact hbase.trans (dvd_mul_right _ _)
+  have hZ := congrArg (fun x : ℕ => (x:ℤ)) heq
+  push_cast [Nat.cast_sub (pow_pos hn0 2),Nat.cast_sub hA0] at hZ
+  exact quotient1822_excluded_of_small_count_factor (ell := (ell:ℤ)) (by exact_mod_cast hn0) (by exact_mod_cast hA0)
+    (by exact_mod_cast h3) (by exact_mod_cast hdiv) (by rcases hell with rfl | rfl <;> decide) hZ
+
 #print axioms quotient1822_norm_excluded_of_count23
 #print axioms quotient1822_excluded_of_count23
 #print axioms quotient1822_excluded_of_count4561
@@ -282,5 +358,7 @@ theorem quotient1822_excluded_of_4657_squared {n m : ℕ} (hm : 0 < m)
 #print axioms quotient1822_anchor_classes_excluded
 #print axioms quotient1822_excluded_of_prime_factor
 #print axioms quotient1822_excluded_of_4657_squared
+#print axioms quotient1822_excluded_of_small_count_factor
+#print axioms quotient1822_excluded_of_anchor_classes43_or47
 
 end Ordowski224

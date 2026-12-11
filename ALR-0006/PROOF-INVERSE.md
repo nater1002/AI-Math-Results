@@ -1,6 +1,6 @@
 # Inverting the last prime in a quotient interval
 
-This reduction works for any positive quotient $K$. Its current application is the five-prime branch of Ordowski's conjecture with least prime $3$. The Lean theorem `five_with_three_quotient1822_from4076` proves that a candidate with second prime $p\ge4076$ must have quotient $1822$ and exponent at least eight at $3$. The two exact searches below exclude $4673\le p<6918$, bringing the L2 cutoff to 4673. The accompanying Lean statements cover the quotient reduction, monotone prime-power ratios and last-prime bounds.
+This reduction works for any positive quotient $K$. Its current application is the five-prime branch of Ordowski's conjecture with least prime $3$. The Lean theorem `five_with_three_quotient1822_from4076` proves that a candidate with second prime $p\ge4076$ must have quotient $1822$ and exponent at least eight at $3$. Combining the earlier intervals with the complete $p=4657$ proof and the prime sieve below gives an L2 cutoff at 4638. The accompanying Lean statements cover the quotient reduction, monotone prime-power ratios and last-prime bounds.
 
 ## Recover a last-prime window without imposing a height bound
 
@@ -74,7 +74,23 @@ For $n=m r^d s^e$ with $r<s$, put $V=(4m/A(m))^2/K$. Both normalized squared rat
 
 $$ (L-1)r<4L,\qquad (1-U)(r-1)<5U+1. $$
 
-The product of the two lower ratio bounds is at least $1-4/r$ and the product of the upper bounds is at most $1+5/(r-1)$ for $r\ge5$. These yield the two displayed inequalities, checked by `two_last_density_window`. An enclosure entirely to either side of one bounds $r$ for all four suffix exponent types at once. For a fixed prefix of prime bases and nonsquare $K$, the finite partition argument above applies to this enclosure. Turning these bounds into an exhausted search for $p=4657,q=4673$ remains open.
+The product of the two lower ratio bounds is at least $1-4/r$ and the product of the upper bounds is at most $1+5/(r-1)$ for $r\ge5$. These yield the two displayed inequalities, checked by `two_last_density_window`. An enclosure entirely to either side of one bounds $r$ for all four suffix exponent types at once. For a fixed prefix of prime bases and nonsquare $K$, the finite partition argument above applies to this enclosure.
+
+## Eliminate the second prime 4657
+
+In $[4638,4673)$ the discriminant condition permits exactly $4649$ and $4657$. The checked factor rule excludes $4649$ when $3^7\mid n$. With $p=4657$, the first three eligible primes greater than $p$ by the discriminant condition are $4673,4691,4721$. The checked factor rule also excludes $4691$, leaving $q=4673$ or $q\ge4721$.
+
+For $q\ge4721$, put $B=\frac{16384}{9K}(1+1/4657)^2(1+1/4721)^2$. The exact inequality $B(1+1/4300000)^4\le1-4/4657^2$ supplies the same three-repeat requirement and the bound $r<4300000$ as in the earlier proof. The default 4657 mode in the C++ search removes 4673 from its prime list, because every prime after $p$ in this case is at least 4721. Both routes cover 947,321 triples and 27,286,572 prefix-and-anchor cells. They agree on 946,095 fixed-last and 148,865 wide cells and the exact verifier excludes them all.
+
+For $q=4673$, write $n=3^a p^b q^c r^d s^e$ as before. Here $c\ne1$, since $3\mid A(4673)=2337$ would give a common divisor of $n$ and $A(n)$ in the original equation. The earlier count-divisor theorem excludes $b=2$. If $b=1$, then both $d,e$ are at least two: if one were a first power, pair the first-power factor $p$ with a later repeated prime. Their product of normalized ratios is less than one. At most one repeated prime remains, and the exact bound $(16384/(9K))(1+1/p)^2\le1-4/p^2$ contradicts the quotient identity. For $b\ge3$, both exponent patterns for each final prime are allowed.
+
+The new count obstruction below excludes $a=13,14$. Partition the other anchor exponents into individual values at $8\le a<40$ and the infinite tail $a\ge40$. Treat $b=1$ exactly or enclose all $b\ge3$ between the exponent-three value and the exact limit. Use the exponent-two value and limit for all $c\ge2$. For every such box the rational enclosure of $V=(4m/A(m))^2/K$ lies strictly on one side of one. The joint window gives an exclusive upper endpoint $\lceil4L/(L-1)\rceil$ if $L>1$ and $1+\lceil(5U+1)/(1-U)\rceil$ if $U<1$. The exact independent replay finds all endpoints at most 1,973,787. The C++ routes use outward rounding and check that every resulting endpoint is at most 2,000,000. The hypotheses $A(n)>r^2$ and $2/A(mr^d)<2^{-60}$ follow from the prime-power count lower bounds. For the second one, each route checks the product at the smallest anchor exponent and substitutes $q$ as a lower bound for $r$ in each of the two allowed prefix patterns. The first follows from $A(m)\ge4$ and $A(r^d)>r/2$, $A(s^e)>s/2$.
+
+The C++ `fixed-pair` mode searches these joint windows and then inverts the last prime, with no imposed cutoff on $s$. It tests 1,370,941 triples of a prime $r$, an anchor exponent cell and one of the two $b$ patterns. The two routes agree on the retained 10,524 fixed-last and 1,643 wide cells. The unrounded Python replay excludes them all. Thus the entire new interval $4638\le p<4673$ is excluded, with both branches of the $4657$ computation in `4657.tsv`. The coverage inequalities and finite computations make this cutoff L2.
+
+## Infinite anchor classes at count divisors 43 and 47
+
+At quotient 1822, if $3\mid n$, the two surviving Pell seeds admit no $y\equiv-1$ modulo 86 or 94. The periods are 14 and 23, respectively, on each seed. Lean checks all cyclic positions and proves that neither 43 nor 47 can divide the count. Since $3^{42}\equiv1\pmod{8\cdot43}$ and $3^{46}\equiv1\pmod{8\cdot47}$, the prime-power count formula forces the corresponding forbidden divisibility when $a\equiv13\pmod{42}$ or $a\equiv14\pmod{46}$. The checker uses multiplicativity from the original finite-set square count. These exclusions have no bounds on the exponents or on the number of other prime factors. The fixed-pair enumeration uses only their two initial exponent values.
 
 ## An independent count-divisor obstruction at quotient 1822
 

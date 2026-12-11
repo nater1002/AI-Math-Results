@@ -29,11 +29,11 @@ Across the four quotients the replay checks 112 contiguous bands and 9,500 coeff
 
 The quotient-1822 count-divisor proof adds 47 exact bands and 4,161 coefficient values, with six seeds reproduced by both algorithms. The Python replay checks the disjoint residue-index masks and independently evaluates the two exponent classes modulo 22. Lean verifies the same implications from the original square count with the three standard axioms listed above.
 
-The prime-factor script independently checks the quotient endpoints through rational arithmetic and integer cross-products. For each of 41 discriminant-admissible primes in the replay interval, it compares complete modular cycles with tests using powers in the residue ring. Both retain 17 primes. Lean directly checks the seven stated prime exclusions, including 4691, which is the only excluded prime from this sieve used to close $[4673,4687)$. The same script replays the count-divisor obstruction at 4561 and checks the exact count at $4657^2$ by valuation slices.
+The prime-factor script independently checks the quotient endpoints through rational arithmetic and integer cross-products. For each of 41 discriminant-admissible primes in the replay interval, it compares complete modular cycles with tests using powers in the residue ring. Both retain 17 primes. Lean directly checks the seven stated prime exclusions, including 4649, the sole split prime in $[4638,4657)$, and 4691, which would otherwise be an eligible third prime. The script replays the count-divisor obstructions at 4561, 43 and 47, compares the closed counts with valuation slices and verifies the exact joint windows for the fixed pair. The Lean kernel verifies both new exponent classes from the original square count.
 
 The second Python script verifies the L2 extension. It checks the quotient and prime bounds, then compares an exponent split using rational product bounds with a direct exponent search using integer cross-products and valuation slices. Both find 43 admissible primes and 6,113 possible tuples after the asymptotic bound, with zero survivors after checking all exponent families. This extension has no Lean certificate yet.
 
-The following replay covers the new bands. It uses both compiled routes and checks all rounded survivors using exact Python fractions and integer arithmetic. The completed ranges are stored in `windows.tsv` and `inversion.tsv`. The larger shards take several minutes. Regenerated candidate streams are temporary.
+The following replay covers the finite bands. It uses both compiled routes and checks all rounded survivors using exact Python fractions and integer arithmetic. The completed ranges are stored in `windows.tsv`, `inversion.tsv` and `4657.tsv`. The larger shards take several minutes. Regenerated candidate streams are temporary.
 
 ~~~bash
 set -euo pipefail
@@ -56,6 +56,21 @@ diff -u <(sed '$d' "$tmp/inverse-4673.tsv" | LC_ALL=C sort -u) \
 first=$(awk 'NR == 2 { print $1 }' inversion.tsv)
 python3 experiments/ordowski224_quotient1822_residual.py --span "$first" 6918 \
   "$tmp"/inverse-*.tsv "$tmp"/ordered-*.tsv
+for mode in main fixed-pair; do
+  mkdir "$tmp/$mode"
+  search=()
+  verify=()
+  if [[ $mode == fixed-pair ]]; then
+    search=(fixed-pair)
+    verify=(--fixed-pair)
+  fi
+  "$tmp/invert" 4657 4673 inverse "${search[@]}" > "$tmp/$mode/inverse-4657.tsv"
+  "$tmp/invert" 4657 4673 ordered "${search[@]}" > "$tmp/$mode/ordered-4657.tsv"
+  diff -u <(sed '$d' "$tmp/$mode/inverse-4657.tsv" | LC_ALL=C sort -u) \
+    <(sed '$d' "$tmp/$mode/ordered-4657.tsv" | LC_ALL=C sort -u)
+  python3 experiments/ordowski224_quotient1822_residual.py --span 4657 4673 "${verify[@]}" \
+    "$tmp/$mode/inverse-4657.tsv" "$tmp/$mode/ordered-4657.tsv"
+done
 ~~~
 
 [L3 proof](PROOF.md) · [9,200 extension](PROOF-9200.md) · [Ordered windows](PROOF-WINDOWS.md) · [Last-prime inversion](PROOF-INVERSE.md) · [Sources](SOURCES.md)
