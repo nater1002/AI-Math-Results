@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-- [ALR-0001 | Ordowski's congruence for three and four distinct prime factors](ALR-0001/README.md) · L2 <!-- ALR-0001 -->
+- [ALR-0001 | Ordowski's congruence for at most four distinct prime factors (Lean verified)](ALR-0001/README.md) · L3 <!-- ALR-0001 -->
 
 - [ALR-0002 | Paired prime powers in Ordowski's congruence](ALR-0002/README.md) · L3 <!-- ALR-0002 -->
 
