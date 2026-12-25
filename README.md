@@ -15,3 +15,5 @@
 - [ALR-0006 | Exact quotient exclusions and last-prime bounds in Ordowski's conjecture](ALR-0006/README.md) · L2 <!-- ALR-0006 -->
 
 - [ALR-0007 | A two-scale height bound for Ordowski's congruence](ALR-0007/README.md) · L3 <!-- ALR-0007 -->
+
+- [ALR-0008 | Two finite arithmetic bounds for Ordowski's congruence (Lean verified)](ALR-0008/README.md) · L3 <!-- ALR-0008 -->

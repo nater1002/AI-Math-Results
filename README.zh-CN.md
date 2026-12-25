@@ -15,3 +15,5 @@
 - [ALR-0006 | Ordowski 猜想的精确商排除与末素因子界](ALR-0006/README.zh-CN.md) · L2 <!-- ALR-0006 -->
 
 - [ALR-0007 | Ordowski 同余的双尺度高度上界](ALR-0007/README.zh-CN.md) · L3 <!-- ALR-0007 -->
+
+- [ALR-0008 | Ordowski 同余的两项有限算术界（Lean 验证）](ALR-0008/README.zh-CN.md) · L3 <!-- ALR-0008 -->
