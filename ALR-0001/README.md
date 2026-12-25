@@ -2,13 +2,13 @@
 
 [简体中文](README.zh-CN.md) · Version 1.12.0 · **L3 (Lean kernel verified)**
 
-Let $A(n)$ be the number of distinct square residues modulo $n$, including zero. Let $\omega(n)$ be the number of distinct prime divisors of $n$.
+Let A(n) be the number of distinct square residues modulo n, including zero. Let ω(n) be the number of distinct prime divisors of n.
 
-**Theorem.** For every integer $n>1$ with $\omega(n)\le4$,
+**Theorem.** For every integer n > 1 with ω(n) ≤ 4,
 
-$$A(n)(A(n)-1)\mid n^2-1\quad\Longleftrightarrow\quad n\text{ is an odd prime}.$$
+**A(n)(A(n) − 1) ∣ n² − 1 ⇔ n is an odd prime**
 
-All prime sizes and all positive exponents are allowed. In particular, every integer with exactly three or four distinct prime factors fails the divisibility. The unrestricted [Ordowski conjecture (OEIS A000224)](https://oeis.org/A000224), which has no bound on $\omega(n)$, remains open.
+All prime sizes and all positive exponents are allowed. In particular, every integer with exactly three or four distinct prime factors fails the divisibility. The unrestricted [Ordowski conjecture (OEIS A000224)](https://oeis.org/A000224), which has no bound on ω(n), remains open.
 
 ## Exact verified statement
 
@@ -27,7 +27,7 @@ The count `residueCount` is the original finite-set count of [Ordowski224Corner.
 
 - Rank at most two: adapt Markus Pattung's complete Lean proof to the original count and local verified prime-power formulas and CRT.
 - Rank three: verified squarefree, exactly-one-repeated, and at-least-two-repeated cases, including their actual finite reductions, based on the credited Left to Solve proofs.
-- Rank four: derive $K=(n^2-1)/(A(n)(A(n)-1))$ as an integer for a hypothetical odd candidate. The lower quotient argument gives $K>16$. The middle range $17\le K<256$ is eliminated by verified scale bounds, generalized Pell seed coverage, exhaustive bounded orbit checks and a sound square-count screen. The high range proof forces $K<256$, with its finite range and arithmetic tables proved in Lean. The conjunction is impossible. Even integers are handled by the original count parity argument.
+- Rank four: derive K = (n² − 1) / [A(n)(A(n) − 1)] as an integer for a hypothetical odd candidate. The lower quotient argument gives K > 16. The middle range 17 ≤ K < 256 is eliminated by verified scale bounds, generalized Pell seed coverage, exhaustive bounded orbit checks and a sound square-count screen. The high range proof forces K < 256, with its finite range and arithmetic tables proved in Lean. The conjunction is impossible. Even integers are handled by the original count parity argument.
 
 Version 1.11.0 already established the complete three- and four-prime classification at **L2** by the project's independent computer-assisted proofs and had a scoped L3 theorem for quotient 337. See the immutable [v1.11.0 release](https://github.com/nater1002/AI-Math-Results/releases/tag/ALR-0001-v1.11.0). Version 1.12.0 advances the verification level to L3 for the complete rank-at-most-four theorem through an independently checked port and integration of credited existing formal proofs. These external proofs and their mathematical ideas are not claimed as new discoveries by AI-Math-Lab.
 

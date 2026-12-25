@@ -17,8 +17,8 @@ Date: 2026-12-25. This is a record of an actual successful per-module build of t
 | Original count and arithmetic compatibility | Exact finite-set definition, odd prime and prime-power formula, CRT, quotient equivalence and related foundational proof modules compiled. |
 | Rank ≤2 | Complete Pattung-based original-count proof, strict exit 0. |
 | Rank 3 | All 38 modules; 243 one-repeat certificate packets; 16 multiple-repeat quotient groups, 609 seeds, 10,253 blocks of width 48 (492,144 screen positions); final original-count theorem strict exit 0 at 09:09:18 UTC. |
-| Rank 4 low and middle $K<256$ | Strict exit 0 for lower quotient theorem, coverage core, 20 interval modules (K=17..255), 769 seeds and 10,260 blocks of width 48 (492,480 screen positions), aggregate, and original-count wrapper (08:56:11 UTC). |
-| Rank 4 high $K\ge256$ | Verified height table (3,840 cases), small-count table (196,608 cases), orbit core, 48 quotient intervals (K=256..1023), 200 active quotients, 882 seeds, 26,543 blocks of width 48 (1,274,064 state visits). All 12 independently compiled certificate modules strict exit 0 by 09:09:34 UTC. |
+| Rank 4 low and middle K < 256 | Strict exit 0 for lower quotient theorem, coverage core, 20 interval modules (K=17..255), 769 seeds and 10,260 blocks of width 48 (492,480 screen positions), aggregate, and original-count wrapper (08:56:11 UTC). |
+| Rank 4 high K ≥ 256 | Verified height table (3,840 cases), small-count table (196,608 cases), orbit core, 48 quotient intervals (K=256..1023), 200 active quotients, 882 seeds, 26,543 blocks of width 48 (1,274,064 state visits). All 12 independently compiled certificate modules strict exit 0 by 09:09:34 UTC. |
 | Rank 4 complete and final rank ≤4 | Both complete original-count statements actually compiled at approximately 09:10 UTC. All explicit theorem dependencies were consumed from the verified module outputs. |
 
 Observed final axiom logs:
