@@ -17,3 +17,5 @@
 - [ALR-0007 | A two-scale height bound for Ordowski's congruence](ALR-0007/README.md) · L3 <!-- ALR-0007 -->
 
 - [ALR-0008 | Two finite arithmetic bounds for Ordowski's congruence (Lean verified)](ALR-0008/README.md) · L3 <!-- ALR-0008 -->
+
+- [ALR-0009 | All-row rounding remainder for Ordowski's congruence (Lean verified)](ALR-0009/README.md) · L3 <!-- ALR-0009 -->
