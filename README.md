@@ -19,3 +19,7 @@
 - [ALR-0008 | Two finite arithmetic bounds for Ordowski's congruence (Lean verified)](ALR-0008/README.md) · L3 <!-- ALR-0008 -->
 
 - [ALR-0009 | All-row rounding remainder for Ordowski's congruence (Lean verified)](ALR-0009/README.md) · L3 <!-- ALR-0009 -->
+
+## Research notes — negative results (not theorem releases)
+
+- [ANR-0001 | Negative results and exact controls for Ordowski's conjecture](ANR-0001/README.md) · L1 <!-- ANR-0001 -->
