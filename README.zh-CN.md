@@ -20,6 +20,8 @@
 
 - [ALR-0009 | Ordowski 同余的全行取整余差（Lean 验证）](ALR-0009/README.zh-CN.md) · L3 <!-- ALR-0009 -->
 
+- [ALR-0010 | Ordowski 同余的双侧整二次证书](ALR-0010/README.zh-CN.md) · L3 <!-- ALR-0010 -->
+
 ## 研究记录：负面结果（非定理发布）
 
 - [ANR-0001 | Ordowski 猜想的负面结果与精确反控](ANR-0001/README.zh-CN.md) · L1 <!-- ANR-0001 -->

@@ -20,6 +20,8 @@
 
 - [ALR-0009 | All-row rounding remainder for Ordowski's congruence (Lean verified)](ALR-0009/README.md) · L3 <!-- ALR-0009 -->
 
+- [ALR-0010 | Signed integral quadratic certificate for Ordowski's congruence](ALR-0010/README.md) · L3 <!-- ALR-0010 -->
+
 ## Research notes — negative results (not theorem releases)
 
 - [ANR-0001 | Negative results and exact controls for Ordowski's conjecture](ANR-0001/README.md) · L1 <!-- ANR-0001 -->
