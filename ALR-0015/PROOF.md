@@ -1,0 +1,5 @@
+# Proof outline / 证明概要
+
+The CRT product formula and $A(p_i)=(p_i+1)/2$ give $F(t)=A(N)-h$ and $G_s(t)=N-s$ for the same true input. The integer polynomial resultant is an integer linear combination of the two polynomial values after specialization, hence their gcd divides it. Under the stated size hypotheses, the real intervals of radius $1/4$ around $-c_i$ are disjoint. The count polynomial has a root in each interval by the endpoint estimates and sign change; these account for its entire degree. On these intervals the input polynomial for $s=1,-1$ is nonzero by the explicit lower bounds in the separation module. Thus both resultants are nonzero. Allocate the full modulus $m$ canonically as $a=\gcd(m,N-1)$ and $b=m/a$. From $m\mid(N-1)(N+1)$ follows $b\mid\gcd(m,N+1)$ without assuming the two sign shares are coprime. Both shares divide their respective resultants, giving the product bound. All these statements use the same count and input.
+
+中文：真实计数和输入在同一平移处分别是两个整系数多项式的值。结果式给出其公因子整除范围，互不相交的根区间证明两侧结果式均不为零，再按两侧的规范分配得到整体有限上界。
