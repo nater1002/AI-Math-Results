@@ -24,6 +24,8 @@
 
 - [ALR-0011 | Whole output-prime cuts and whole input-row matching](ALR-0011/README.md) · L3 <!-- ALR-0011 -->
 
+- [ALR-0012 | A fixed five-prime infinite family in Ordowski's conjecture](ALR-0012/README.md) · L3 <!-- ALR-0012 -->
+
 ## Research notes — negative results (not theorem releases)
 
 - [ANR-0001 | Negative results and exact controls for Ordowski's conjecture](ANR-0001/README.md) · L1 <!-- ANR-0001 -->
